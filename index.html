@@ -1,214 +1,190 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Relativity Clock</title>
-    <meta
-      name="description"
-      content="A visual representation of why a year feels faster than it did when you were a kid. By Jacob Reed."
-    />
-    <meta property="og:title" content="Relativity Clock" />
-    <meta
-      property="og:description"
-      content="A visual representation of why a year feels faster than it did when you were a kid."
-    />
-    <meta property="og:type" content="website" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230c0c0c'/%3E%3Cpath d='M16 16V1a15 15 0 0 1 13 7.500z' fill='%233cc414'/%3E%3C/svg%3E"
-    />
-    <link rel="stylesheet" href="style.css" />
-    <script>
-      // Apply a saved light/dark choice before anything is drawn, so the page never flashes
-      try {
-        const saved = localStorage.getItem('clock-theme');
-        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
-      } catch {}
-    </script>
-  </head>
-  <body>
-    <main>
-      <header>
-        <h1>Relativity Clock</h1>
-        <p class="credit">
-          BY <a href="https://jacob.alltradesco.com" target="_blank" rel="noopener">JACOB REED</a>
-        </p>
-        <p class="about">
-          A visual representation of why a year feels faster than it did when you were a kid.
-        </p>
-      </header>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Relativity Clock</title>
+		<meta
+			name="description"
+			content="A visual representation of why a year feels faster than it did when you were a kid. By Jacob Reed."
+		/>
+		<meta property="og:title" content="Relativity Clock" />
+		<meta
+			property="og:description"
+			content="A visual representation of why a year feels faster than it did when you were a kid."
+		/>
+		<meta property="og:type" content="website" />
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230c0c0c'/%3E%3Cpath d='M16 16V1a15 15 0 0 1 13 7.500z' fill='%233cc414'/%3E%3C/svg%3E"
+		/>
+		<link rel="stylesheet" href="style.css" />
+		<script>
+			// Apply a saved light/dark choice before anything is drawn, so the page never flashes
+			try {
+				const saved = localStorage.getItem('clock-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+	</head>
+	<body>
+		<main>
+			<header>
+				<h1>Relativity Clock</h1>
+				<p class="credit">BY <a href="https://jacob.alltradesco.com" target="_blank" rel="noopener">JACOB REED</a></p>
+				<p class="about">A visual representation of why a year feels faster than it did when you were a kid.</p>
+			</header>
 
-      <section class="age">
-        <output id="age-readout" for="age" aria-live="off"
-          ><span id="age-text">0 seconds old</span></output
-        >
-        <input id="age" type="range" min="0" max="876" step="1" value="0" aria-label="Age" />
-        <div class="ends">
-          <span>0</span>
-          <span class="avg"
-            ><button id="expectancy" type="button" aria-describedby="expectancy-note">73</button
-            ><a
-              id="expectancy-note"
-              href="https://www.macrotrends.net/global-metrics/countries/wld/world/life-expectancy"
-              target="_blank"
-              rel="noopener"
-              >The average global life expectancy is 73.66 years</a
-            ></span
-          >
-        </div>
-      </section>
+			<section class="age">
+				<output id="age-readout" for="age" aria-live="off"><span id="age-text">0 seconds old</span></output>
+				<input id="age" type="range" min="0" max="876" step="1" value="0" aria-label="Age" />
+				<div class="ends">
+					<span>0</span>
+					<span class="avg"
+						><button id="expectancy" type="button" aria-describedby="expectancy-note">73</button
+						><a
+							id="expectancy-note"
+							href="https://www.macrotrends.net/global-metrics/countries/wld/world/life-expectancy"
+							target="_blank"
+							rel="noopener"
+							>The average global life expectancy is 73.66 years</a
+						></span
+					>
+				</div>
+			</section>
 
-      <svg
-        id="clock"
-        viewBox="-113 -113 226 226"
-        role="button"
-        tabindex="0"
-        aria-pressed="false"
-        aria-label="Clock, a circle swept by a rotating hand. Pause"
-      >
-        <circle id="disc" r="100" />
-        <g id="event-wedges"></g>
-        <path id="finding-wedge" />
-        <path id="slice" />
-        <g id="clock-hand">
-          <path id="hand-blur" />
-          <g id="hand-line">
-            <line id="hand-inside" y2="-100" />
-            <line id="hand-outside" y1="-100" y2="-107.5" />
-          </g>
-        </g>
-        <g id="pause-symbol">
-          <circle r="17" />
-          <path d="M-4.5-6.5V6.5M4.5-6.5V6.5" />
-        </g>
-      </svg>
+			<svg
+				id="clock"
+				viewBox="-113 -113 226 226"
+				role="button"
+				tabindex="0"
+				aria-pressed="false"
+				aria-label="Clock, a circle swept by a rotating hand. Pause"
+			>
+				<circle id="disc" r="100" />
+				<g id="event-wedges"></g>
+				<path id="finding-wedge" />
+				<path id="slice" />
+				<g id="clock-hand">
+					<path id="hand-blur" />
+					<g id="hand-line">
+						<line id="hand-inside" y2="-100" />
+						<line id="hand-outside" y1="-100" y2="-107.5" />
+					</g>
+				</g>
+				<g id="pause-symbol">
+					<circle r="17" />
+					<path d="M-4.5-6.5V6.5M4.5-6.5V6.5" />
+				</g>
+			</svg>
 
-      <ul id="event-key" aria-label="Life events"></ul>
-      <p id="finding-key" aria-live="polite" hidden>
-        <i></i><span id="finding-text"></span> <a href="#age" id="finding-compare"></a
-        ><button class="x" id="finding-clear" type="button" aria-label="Clear this finding">
-          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 11 11M11 1 1 11" /></svg>
-        </button>
-      </p>
-      <section>
-        <button
-          id="personalize-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="personalize-panel"
-        >
-          personalize
-        </button>
-        <div id="personalize-panel">
-          <div>
-            <div id="personalize-form">
-              <div>
-                <div class="d" data-hint="Your birth date">
-                  <input id="born" type="date" min="1900-01-01" aria-label="Your birth date" />
-                </div>
-                <p id="born-error" role="alert" hidden>Pick a date between 1900 and today.</p>
-                <button id="back-to-age" class="txt" type="button" hidden>Back to my age</button>
-              </div>
-              <div id="event-rows"></div>
-              <div class="adds">
-                <button id="add-event" class="txt" type="button">Add another life event</button
-                ><button id="add-repeating-day" class="txt" type="button">
-                  Add a day that repeats
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+			<ul id="event-key" aria-label="Life events"></ul>
+			<p id="finding-key" aria-live="polite" hidden>
+				<i></i><span id="finding-text"></span> <a href="#age" id="finding-compare"></a
+				><button class="x" id="finding-clear" type="button" aria-label="Clear this finding">
+					<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 11 11M11 1 1 11" /></svg>
+				</button>
+			</p>
+			<section>
+				<button id="personalize-toggle" type="button" aria-expanded="false" aria-controls="personalize-panel">
+					personalize
+				</button>
+				<div id="personalize-panel">
+					<div>
+						<div id="personalize-form">
+							<div>
+								<div class="d" data-hint="Your birth date">
+									<input id="born" type="date" min="1900-01-01" aria-label="Your birth date" />
+								</div>
+								<p id="born-error" role="alert" hidden>Pick a date between 1900 and today.</p>
+								<button id="back-to-age" class="txt" type="button" hidden>Back to my age</button>
+							</div>
+							<div id="event-rows"></div>
+							<div class="adds">
+								<button id="add-event" class="txt" type="button">Add another life event</button
+								><button id="add-repeating-day" class="txt" type="button">Add a day that repeats</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
 
-      <section class="sets">
-        <div>
-          <p id="slice-label">Highlighted slice equals one...</p>
-          <div class="row" id="cut" role="group" aria-labelledby="slice-label"></div>
-          <small id="slice-note"></small>
-        </div>
-        <div>
-          <p id="speed-label">One second equals one...</p>
-          <div class="row" id="speed" role="group" aria-labelledby="speed-label"></div>
-          <div id="quotes">
-            <p aria-live="polite">
-              <span id="quote-text"></span>
-              <span class="by"
-                ><span id="quote-author"></span
-                ><button id="next-quote" type="button" aria-label="Show another quote">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5"
-                    />
-                  </svg></button
-              ></span>
-            </p>
-          </div>
-        </div>
-      </section>
-      <section>
-        <button
-          id="findings-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="findings-panel"
-        >
-          findings
-        </button>
-        <div id="findings-panel">
-          <div>
-            <div id="findings-list">
-              <p>
-                <a href="#age" data-f="0a"
-                  >A month before your birthday when you’re five years old</a
-                >
-                feels like forever. It takes <a href="#age" data-f="0b">a whole year at sixty</a> to
-                have the same feeling.
-              </p>
-              <p>
-                <a href="#age" data-f="1a">The summer after you graduate high school</a> feels like
-                the same amount of time as <a href="#age" data-f="1b">half a year at thirty-six</a>.
-              </p>
-              <p>
-                <a href="#age" data-f="2a">First grade</a> takes up as much of your life as
-                <a href="#age" data-f="2b">five years at forty</a>.
-              </p>
-              <p>
-                <a href="#age" data-f="3a">Four years of high school</a> feel as long as
-                <a href="#age" data-f="3b">your entire decade leading up to forty-five</a>.
-              </p>
-              <p>
-                To a one-week-old, <a href="#age" data-f="4a">a single day</a> is as big as
-                <a href="#age" data-f="4b">ten years at seventy</a>.
-              </p>
-              <p>
-                All of this is slightly off because it’s based on your entire life, but you don’t
-                really remember anything before you’re three.
-              </p>
-              <p>
-                <a
-                  class="mail"
-                  id="findings-email"
-                  href="#findings-panel"
-                  title="jacob at alltradesco dot com"
-                  >Send us your findings...
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM22 7l-9 5.700a2 2 0 0 1-2 0L2 7"
-                    /></svg
-                ></a>
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+			<section class="sets">
+				<div>
+					<p id="slice-label">Highlighted slice equals one...</p>
+					<div class="row" id="cut" role="group" aria-labelledby="slice-label"></div>
+					<small id="slice-note"></small>
+				</div>
+				<div>
+					<p id="speed-label">One second equals one...</p>
+					<div class="row" id="speed" role="group" aria-labelledby="speed-label"></div>
+					<div id="quotes">
+						<p aria-live="polite">
+							<span id="quote-text"></span>
+							<span class="by"
+								><span id="quote-author"></span
+								><button id="next-quote" type="button" aria-label="Show another quote">
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path
+											d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5"
+										/>
+									</svg></button
+							></span>
+						</p>
+					</div>
+				</div>
+			</section>
+			<section>
+				<button id="findings-toggle" type="button" aria-expanded="false" aria-controls="findings-panel">
+					findings
+				</button>
+				<div id="findings-panel">
+					<div>
+						<div id="findings-list">
+							<p>
+								<a href="#age" data-f="0a">A month before your birthday when you’re five years old</a>
+								feels like forever. It takes <a href="#age" data-f="0b">a whole year at sixty</a> to have the same
+								feeling.
+							</p>
+							<p>
+								<a href="#age" data-f="1a">The summer after you graduate high school</a> feels like the same amount of
+								time as <a href="#age" data-f="1b">half a year at thirty-six</a>.
+							</p>
+							<p>
+								<a href="#age" data-f="2a">First grade</a> takes up as much of your life as
+								<a href="#age" data-f="2b">five years at forty</a>.
+							</p>
+							<p>
+								<a href="#age" data-f="3a">Four years of high school</a> feel as long as
+								<a href="#age" data-f="3b">your entire decade leading up to forty-five</a>.
+							</p>
+							<p>
+								To a one-week-old, <a href="#age" data-f="4a">a single day</a> is as big as
+								<a href="#age" data-f="4b">ten years at seventy</a>.
+							</p>
+							<p>
+								All of this is slightly off because it’s based on your entire life, but you don’t really remember
+								anything before you’re three.
+							</p>
+							<p>
+								<a class="mail" id="findings-email" href="#findings-panel" title="jacob at alltradesco dot com"
+									>Send us your findings...
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path
+											d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM22 7l-9 5.700a2 2 0 0 1-2 0L2 7"
+										/></svg
+								></a>
+							</p>
+						</div>
+					</div>
+				</div>
+			</section>
+		</main>
 
-    <button id="theme-toggle" type="button">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>
-    </button>
+		<button id="theme-toggle" type="button">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>
+		</button>
 
-    <script src="script.js"></script>
-  </body>
+		<script src="script.js"></script>
+	</body>
 </html>
