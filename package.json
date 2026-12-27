@@ -1,0 +1,12 @@
+{
+  "name": "relativity-clock",
+  "version": "1.0.0",
+  "description": "A visual representation of why a year feels faster than it did when you were a kid.",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Jacob Reed, Brahm Van Houzen",
+  "type": "commonjs"
+}
