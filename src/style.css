@@ -1,0 +1,123 @@
+/*
+    Relativity Clock 1.0.0
+    Concept and design: Jacob Reed
+    Code: Brahm Van Houzen, written by hand from Jacob's 0.5.2 prototype
+*/
+
+/* Theme */
+
+:root {
+	color-scheme: light dark;
+	--bg: light-dark(#fff, #0c0c0c);
+	--ink: light-dark(#0c0c0c, #fff);
+	--soft: light-dark(#636363, #a3a3a3);
+	--line: light-dark(#d6d6d6, #3a3a3a);
+	--faint: light-dark(#bdbdbd, #5c5c5c);
+	/* WCAG compliant option */
+	/* --faint: light-dark(#949494, #5e5e5e); */
+	--accent: rgb(60, 196, 20);
+	/* tint fill and text need different vars */
+	--tint: #f0648c;
+	--tint-text: #f0648c;
+	/* WCAG compliant option */
+	/* --tint-text: light-dark(#c15071, #f0648c); */
+	--black: #0c0c0c;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Base styles */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  height: 100%;
+}
+body {
+  position: relative; /* anchor for theme button */
+ 	margin: 0;
+	min-height: 100%;
+	background: var(--bg);
+	color: var(--ink);
+	font:
+		16px/1.4 'Helvetica Neue',
+		Helvetica,
+		Arial,
+		sans-serif;
+	font-variant-numeric: tabular-nums;
+	overflow-x: clip;
+	-webkit-text-size-adjust: 100%;
+}
+main {
+	min-height: 100%;
+	max-width: 960px;
+	margin: auto;
+	padding: 16px 16px 28px;
+	display: grid;
+	gap: 14px;
+	align-content: start;
+}
+
+button,
+input,
+select {
+	font: inherit;
+	color: inherit;
+}
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+
+/* ensures display none is applied before inline-block */
+[hidden] {
+  display: none !important;
+}
+
+/* Header */
+header {
+  text-align: center;
+}
+h1 {
+	margin: 4px 0 8px;
+	font-size: clamp(28px, 8vw, 38px);
+	line-height: 1.05;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+.credit {
+	margin: 0 0 10px;
+	font-size: 13px;
+	letter-spacing: 0.06em;
+	color: light-dark(#939393, #7a7a7a);
+	/* WCAG compliant option */
+	/* color: light-dark(#767676, #7a7a7a); */
+}
+.credit a {
+	color: inherit;
+	text-decoration: none;
+	padding: 10px 4px;
+	margin: 0 -4px;
+	transition: color 0.2s;
+}
+.credit a:hover,
+.credit a:focus-visible {
+	color: var(--ink);
+}
+.about {
+	max-width: 35em;
+	margin: 0 auto;
+	font-size: 15px;
+	line-height: 1.45;
+	color: light-dark(#767676, #949494);
+	text-wrap: balance;
+}

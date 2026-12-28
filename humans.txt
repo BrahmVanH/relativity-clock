@@ -1,0 +1,13 @@
+/* TEAM */
+Concept and design: Jacob Reed
+Site: jacob.alltradesco.com
+
+Code: Brahm Van Houzen
+Site: southshoretech.services
+Location: Marquette, Michigan
+
+/* SITE */
+Relativity Clock 1.0.0
+Written by hand in plain HTML, CSS and JavaScript (SVG), no frameworks.
+Built from Jacob's 0.5.2 prototype.
+Last update: 2026/12/29

@@ -1,0 +1,53 @@
+<!doctype html>
+<!--
+    Relativity Clock 1.0.0
+    Concept and design: Jacob Reed
+    Code: Brahm Van Houzen, written by hand from Jacob's 0.5.2 prototype
+-->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Relativity Clock</title>
+		<meta
+			name="description"
+			content="A visual representation of why a year feels faster than it did when you were a kid. By Jacob Reed."
+		/>
+		<meta property="og:title" content="Relativity Clock" />
+		<meta
+			property="og:description"
+			content="A visual representation of why a year feels faster than it did when you were a kid. By Jacob Reed."
+		/>
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://jacob.alltradesco.com/relativity-clock/" />
+		<meta
+			property="og:image"
+			content="https://jacob.alltradesco.com/relativity-clock/RelativityClock-PreviewImage.jpg"
+		/>
+		<meta property="og:image:alt" content="Relativity Clock" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230c0c0c'/%3E%3Cpath d='M16 16V1a15 15 0 0 1 13 7.500z' fill='%233cc414'/%3E%3C/svg%3E"
+		/>
+		<link rel="author" href="humans.txt" />
+		<script>
+			try {
+				const saved = localStorage.getItem('clock-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+
+		<link rel="stylesheet" href="style.css" />
+		<script src="script.js" defer></script>
+	</head>
+	<body>
+		<main>
+			<header>
+				<h1>Relativity Clock</h1>
+				<p class="credit">By <a href="https://jacob.alltradesco.com" target="_blank" rel="noopener">JACOB REED</a></p>
+				<p class="about">A visual representation of why a year feels faster than it did when you were a kid.</p>
+			</header>
+		</main>
+	</body>
+</html>
