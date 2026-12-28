@@ -302,3 +302,121 @@ h1 {
 	stroke: var(--ink);
 	stroke-width: 4.5;
 }
+
+
+/* Controls Rows */
+
+.controls {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px 40px;
+}
+@media (max-width: 680px) {
+	.controls {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.controls p {
+	margin: 0 0 4px;
+}
+.controls small {
+	display: block;
+	min-height: 20px;
+	margin-top: 6px;
+	font-size: 14px;
+	color: var(--soft);
+}
+.row {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	border-block: 1px solid var(--line);
+}
+.row button {
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	font-size: 14px;
+	cursor: pointer;
+}
+@media (hover: hover) {
+	#speed button:hover {
+		background: color-mix(in srgb, var(--ink) 10%, transparent);
+	}
+	#slice-unit button:hover {
+		background: color-mix(in srgb, var(--accent) 10%, transparent);
+	}
+}
+#speed button[aria-pressed='true'] {
+	background: var(--ink);
+	color: var(--bg);
+}
+#slice-unit button[aria-pressed='true'] {
+	background: var(--accent);
+	color: var(--black);
+}
+
+/* Quotes */
+
+#quotes {
+	display: grid;
+	margin-top: 6px;
+	font-size: 14px;
+	line-height: 1.4;
+	color: var(--soft);
+}
+#quotes p {
+	grid-area: 1 / 1;
+	margin: 0;
+}
+#quotes .ghost {
+	visibility: hidden;
+}
+.by {
+	white-space: nowrap;
+}
+@media (max-width: 350px), (min-width: 681px) and (max-width: 860px) {
+	.by {
+		white-space: normal;
+	}
+}
+.ghost .by {
+	padding-right: 26px;
+}
+.by a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+.by a:hover,
+.by a:focus-visible {
+	color: var(--ink);
+}
+#next-quote {
+	width: 44px;
+	height: 44px;
+	margin: -14px -14px -14px -7px;
+	padding: 0;
+	border: 0;
+	background: none;
+	vertical-align: middle;
+	cursor: pointer;
+	color: var(--faint);
+}
+#next-quote:hover {
+	color: var(--ink);
+}
+#next-quote svg {
+	display: block;
+	width: 16px;
+	height: 16px;
+	margin: auto;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	transition: transform 0.4s;
+}

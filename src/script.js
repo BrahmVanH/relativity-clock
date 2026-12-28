@@ -44,9 +44,9 @@
 
 	const state = {
 		age: 0,
-		born: '',
+		birthDate: '',
 		speed: DAY,
-		cut: DAY,
+		slice: DAY,
 		paused: false,
 		findingsOpen: false,
 		events: [],
@@ -63,8 +63,12 @@
 	// Time Model
 	const speedDays = () => UNITS[state.speed][2];
 	const currentAge = (seconds = elapsed) => state.age + seconds * speedDays();
-	const settledAge = () => currentAge(Math.floor(elapsed + FLOAT_DRIFT_FIX)); // as of the last full second, for the captions
+	const settledAge = () => currentAge(Math.floor(elapsed + FLOAT_DRIFT_FIX)); 
 	const circleSize = () => Math.max(currentAge(), speedDays());
+
+	function setText(el, text) {
+		if (el.textContent !== text) el.textContent = text;
+	}
 
 	function setAge(days) {
 		state.age = days;
@@ -74,6 +78,72 @@
 		tick();
 		updateCaptions();
 	}
+
+	// Editable Content
+
+	const QUOTES = [
+		[
+			'Time flies like an arrow. Fruit flies like a banana.',
+			'Anonymous?',
+			'https://quoteinvestigator.com/2010/05/04/time-flies-arrow/',
+		],
+		[
+			'When you sit with a nice girl for two hours you think it’s only a minute. But when you sit on a hot stove for a minute you think it’s two hours. That’s relativity.',
+			'Albert Einstein',
+		],
+		['Time is what keeps everything from happening at once.', 'Ray Cummings'],
+		['Time and space are modes by which we think and not conditions in which we live.', 'Albert Einstein'],
+		['Time is relative; its only worth depends upon what we do as it is passing.', 'Albert Einstein'],
+		['Time is what happens when nothing else happens.', 'Richard Feynman'],
+		['If time is relative, doing new things actually makes us feel we’ve lived a longer life.', 'Gloria Steinem'],
+		[
+			'Life is all memory, except for the one present moment that goes by you so quick you hardly catch it going.',
+			'Tennessee Williams',
+		],
+		['Forever is composed of nows.', 'Emily Dickinson'],
+		['Inelegantly, and without my consent, time passed.', 'Miranda July'],
+		['But meanwhile time flies; it flies never to be regained.', 'Virgil'],
+		['We are always the same age inside.', 'Gertrude Stein'],
+		[
+			'Life would be infinitely happier if we could only be born at the age of eighty and gradually approach eighteen.',
+			'Mark Twain',
+		],
+		['Time is a funny thing, it has a way of slipping by without you realizing it until it’s gone.', 'Gene Wilder'],
+		['I don’t mind aging, I just don’t want to be a day older.', 'Joan Rivers'],
+		['Gather ye rosebuds while ye may, Old Time is still a-flying.', 'Robert Herrick'],
+		['Sweet childish days, that were as long as twenty days are now.', 'William Wordsworth'],
+		['A day to childhood seems a year, and years like passing ages.', 'Thomas Campbell'],
+		['There’s never enough time to do all the nothing you want.', 'Calvin & Hobbes'],
+		['If good things lasted forever, would we appreciate how precious they are?', 'Calvin & Hobbes'],
+		['Time moves slowly, but passes quickly.', 'Alice Walker'],
+		[
+			'It is the time you have wasted for your rose that makes your rose so important.',
+			'Antoine de Saint-Exupéry, The Little Prince',
+		],
+	];
+
+	const FINDINGS = [
+		[
+			[5 * YEAR, MONTH, 'A month at five'],
+			[60 * YEAR, YEAR, 'A year at sixty'],
+		],
+		[
+			[18 * YEAR, 3 * MONTH, 'Three months at eighteen'],
+			[36 * YEAR, 6 * MONTH, 'Half a year at thirty-six'],
+		],
+		[
+			[6 * YEAR, 9 * MONTH, 'Nine months at six'],
+			[40 * YEAR, 5 * YEAR, 'Five years at forty'],
+		],
+		[
+			[18 * YEAR, 4 * YEAR, 'Four years at eighteen'],
+			[45 * YEAR, 10 * YEAR, 'Ten years at forty-five'],
+		],
+		[
+			[7, 1, 'A day at one week old'],
+			[70 * YEAR, 10 * YEAR, 'Ten years at seventy'],
+		],
+	];
 
 	//  Formatting
 
@@ -171,7 +241,7 @@
 
 		markPressed('speed', state.speed);
 
-		markPressed('cut', state.cut);
+		markPressed('slice-unit', state.slice);
 
 		elById('age').setAttribute('aria-valueText', `${ageWords(age, ', ')} old`);
 
@@ -181,13 +251,13 @@
 	}
 
 	function markPressed(rowId, index) {
-		// [...elById(rowId).children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+		[...elById(rowId).children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
 	}
 
 	function shareText(age) {
-		if (state.cut < 0) return 'Nothing highlighted';
+		if (state.slice < 0) return 'Nothing highlighted';
 
-		const [, name, length] = UNITS[state.cut];
+		const [, name, length] = UNITS[state.slice];
 
 		const count = age / length;
 
@@ -227,7 +297,7 @@
 	}
 
 	function drawSlice(dt) {
-		const goal = state.cut < 0 ? 0 : Math.min(1, UNITS[state.cut][2] / circleSize());
+		const goal = state.slice < 0 ? 0 : Math.min(1, UNITS[state.slice][2] / circleSize());
 		if (sliceShown === null || reducedMotion.matches || Math.abs(goal - sliceShown) < FLOAT_DRIFT_FIX) {
 			sliceShown = goal;
 		} else {
@@ -245,6 +315,19 @@
 			lastHandDraw = now;
 			elById('clock-hand').setAttribute('transform', `rotate(${phase * 360})`);
 		}
+	}
+
+	// Quotes
+
+	for (const [text, author] of QUOTES) {
+		const ghost = document.createElement('p');
+		const by = document.createElement('span');
+		ghost.className = 'ghost';
+		ghost.setAttribute('aria-hidden', 'true');
+		by.className = 'by';
+		by.textContent = `– ${author}`;
+		ghost.append(`${text} `, by);
+		elById('quotes').append(ghost);
 	}
 
 	// Findings
@@ -321,7 +404,7 @@
 			p.nextYear++;
 			p.nextAge = ageAt(p.dateIn(p.nextYear));
 		}
-		return p.ages.filter(a => a < age); // the slider can move the age back below cached ones
+		return p.ages.filter(a => a < age); 
 	}
 
 	function spanShare(p, age) {
@@ -350,6 +433,81 @@
 		}
 	}
 
+	// Settings
+
+	function toggleSlice(i) {
+		state.slice = state.slice === i ? -1 : i;
+		changed();
+	}
+
+	for (const rowId of ['slice-unit', 'speed']) {
+		elById(rowId).replaceChildren(
+			...UNITS.map(([short, name], i) => {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.textContent = short;
+				button.setAttribute('aria-label', name);
+				button.addEventListener('click', () => changeSetting(rowId, i));
+				return button;
+			}),
+		);
+	}
+
+	function changeSetting(rowId, i) {
+		if (rowId === 'speed') {
+			if (i !== state.speed) {
+				state.age = currentAge();
+				elapsed = 0;
+				state.speed = i;
+			}
+		} else {
+			state.slice = state.slice === i ? -1 : i;
+		}
+		tick();
+		updateCaptions();
+	}
+
+	// Quotes
+
+	elById('quotes').append(
+		...QUOTES.map(([text, author]) => {
+			const ghost = document.createElement('p');
+			const by = document.createElement('span');
+			ghost.className = 'ghost';
+			ghost.setAttribute('aria-hidden', 'true');
+			by.className = 'by';
+			by.textContent = `– ${author}`;
+			ghost.append(`${text} `, by);
+			return ghost;
+		}),
+	);
+
+	let deck = [];
+	let quoteIndex = -1;
+	let quoteSpin = 0;
+	function showNextQuote() {
+		if (!deck.length) deck = QUOTES.map((_, i) => i).filter(i => i !== quoteIndex);
+		quoteIndex = deck.splice(Math.floor(Math.random() * deck.length), 1)[0];
+		const [text, author, link] = QUOTES[quoteIndex];
+		setText(elById('quote-text'), text);
+		if (!link) {
+			setText(elById('quote-author'), `– ${author}`);
+			return;
+		}
+		const a = document.createElement('a');
+		a.href = link;
+		a.target = '_blank';
+		a.rel = 'noopener';
+		a.textContent = author;
+		elById('quote-author').replaceChildren('– ', a);
+	}
+	elById('next-quote').addEventListener('click', () => {
+		showNextQuote();
+		quoteSpin -= 180;
+		const icon = elById('next-quote').firstElementChild;
+		if (icon instanceof SVGElement) icon.style.transform = `rotate(${quoteSpin}deg)`;
+	});
+
 	// Slider
 
 	const slider = elById('age');
@@ -368,6 +526,7 @@
 	//  Start-up
 
 	setAge(0);
+	showNextQuote();
 	requestAnimationFrame(t => {
 		lastFrame = t;
 		frame(t);
