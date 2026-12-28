@@ -75,7 +75,7 @@
 		updateCaptions();
 	}
 
-	//  Age Caption, Slider, Captions
+	//  Formatting
 
 	function splitAge(days, max) {
 		let left = Math.floor(days / SECOND + 1e-3); // +1e-3: absorb float error
@@ -95,6 +95,34 @@
 			.join(separator);
 
 	const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
+
+	// SVG drawing helpers
+
+	function wedgePath(from, to, r = 100) {
+		const span = to - from;
+		if (span <= 0) return '';
+		if (span >= 0.99999) return `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`;
+		const point = t => {
+			const a = t * 2 * Math.PI;
+			return `${(r * Math.sin(a)).toFixed(4)} ${(-r * Math.cos(a)).toFixed(4)}`;
+		};
+		const largeArc = span > 0.5 ? 1 : 0;
+		return `M0 0L${point(from)}A${r} ${r} 0 ${largeArc} 1 ${point(to)}Z`;
+	}
+
+	const ACCENT_YOUNG = [60, 196, 20];
+	const ACCENT_OLD = [143, 143, 143];
+	let accent = '';
+
+	function updateAccent(age) {
+		const k = Math.min(1, age / (100 * YEAR));
+		const color = `rgb(${ACCENT_YOUNG.map((g, i) => Math.round(g + (ACCENT_OLD[i] - g) * k)).join(', ')})`;
+		if (color === accent) return;
+		accent = color;
+		document.documentElement.style.setProperty('--accent', color);
+	}
+
+	//  Age Caption, Slider, Captions
 
 	function zeroIsFleeting(days) {
 		if (elapsed === 0 || held || state.paused) return false;
@@ -119,7 +147,7 @@
 
 	function tick() {
 		const age = currentAge();
-		// updateAccent(age);
+		updateAccent(age);
 		if (!zeroIsFleeting(age)) elById('age-text').textContent = `${ageWords(age, ' ')} old`;
 		centerCaption();
 		if (!held) syncSlider(age);
@@ -176,6 +204,152 @@
 		return `One ${name} is ${share} of this life${px < 0.5 ? ', too thin to draw to scale' : ''}`;
 	}
 
+	//  Animation Loop
+
+	function advance(dt) {
+		const before = Math.floor(elapsed + FLOAT_DRIFT_FIX);
+		phase = (phase + (dt * speedDays()) / circleSize()) % 1;
+		elapsed += dt;
+		const newSecond = Math.floor(elapsed + FLOAT_DRIFT_FIX) > before;
+		if (newSecond || !reducedMotion.matches) tick();
+		if (newSecond) updateCaptions();
+	}
+
+	function frame(now) {
+		const dt = Math.min(0.25, (now - lastFrame) / 1000);
+		lastFrame = now;
+		if (!held && !state.paused) advance(dt);
+		drawSlice(dt);
+		drawEvents();
+		drawFinding();
+		drawHand(now);
+		requestAnimationFrame(frame);
+	}
+
+	function drawSlice(dt) {
+		const goal = state.cut < 0 ? 0 : Math.min(1, UNITS[state.cut][2] / circleSize());
+		if (sliceShown === null || reducedMotion.matches || Math.abs(goal - sliceShown) < FLOAT_DRIFT_FIX) {
+			sliceShown = goal;
+		} else {
+			sliceShown += (goal - sliceShown) * (1 - Math.exp(-dt * 12));
+		}
+		elById('slice').setAttribute('d', wedgePath(0, sliceShown));
+	}
+
+	function drawHand(now) {
+		const rate = speedDays() / circleSize();
+
+		elById('hand-blur').setAttribute('d', rate > 1.5 ? wedgePath(-Math.min(1, rate * 0.05), 0) : '');
+		elById('hand-line').style.opacity = rate > 2 ? Math.max(0, 1 - (rate - 2) / 8) : 1;
+		if (!reducedMotion.matches || now - lastHandDraw >= 1000) {
+			lastHandDraw = now;
+			elById('clock-hand').setAttribute('transform', `rotate(${phase * 360})`);
+		}
+	}
+
+	// Findings
+
+	let finding = null;
+
+	function drawFinding() {
+		const age = currentAge();
+		elById('finding-wedge').setAttribute(
+			'd',
+			finding && age > finding.from ? wedgePath(finding.from / age, Math.min(finding.to, age) / age) : '',
+		);
+	}
+
+	// Date Math and Birth Date
+
+	function parseDate(text) {
+		const [y, m, d] = text.split('-').map(Number);
+		const date = new Date(2000, m - 1, d);
+		date.setFullYear(y, m - 1, d);
+		return date;
+	}
+
+	const birthDate = () => parseDate(state.born);
+	const daysInMonth = (year, monthIndex) => new Date(year, monthIndex + 1, 0).getDate();
+
+	function ageAt(moment = new Date()) {
+		const born = birthDate();
+
+		let months = (moment.getFullYear() - born.getFullYear()) * 12 + moment.getMonth() - born.getMonth();
+
+		const monthDayNow = Math.min(born.getDate(), daysInMonth(moment.getFullYear(), moment.getMonth()));
+
+		if (moment.getDate() < monthDayNow) months--;
+
+		const anchor = new Date(born.getFullYear(), born.getMonth() + months, 1);
+
+		anchor.setDate(Math.min(born.getDate(), daysInMonth(anchor.getFullYear(), anchor.getMonth())));
+
+		const midnight = new Date(moment.getFullYear(), moment.getMonth(), moment.getDate());
+
+		const wholeDays = Math.max(0, Math.round((midnight - anchor) / 864e5));
+
+		const timeOfDay = (moment - midnight) / 864e5;
+
+		return months * MONTH + Math.min(MONTH - SECOND, wholeDays + timeOfDay);
+	}
+	// Events
+
+	const EVENT_COLORS = ['#f0648c', '#ffc05c', '#96aef2', '#a3e4cd', '#ff9b70', '#c49fea', '#ffe37d', '#ffadb9'];
+	const MONTH_NAMES = [
+		'January',
+		'February',
+		'March',
+		'April',
+		'May',
+		'June',
+		'July',
+		'August',
+		'September',
+		'October',
+		'November',
+		'December',
+	];
+	const MAX_RAYS = 1000;
+
+	let placements = [];
+	let radii = [];
+	let rows = [];
+
+	function repeatAgesBefore(p, age) {
+		while (p.nextAge < age && p.ages.length < MAX_RAYS) {
+			p.ages.push(p.nextAge);
+			p.nextYear++;
+			p.nextAge = ageAt(p.dateIn(p.nextYear));
+		}
+		return p.ages.filter(a => a < age); // the slider can move the age back below cached ones
+	}
+
+	function spanShare(p, age) {
+		const end = Math.min(p.to, age);
+		return age > 0 && end > p.from ? [p.from / age, end / age] : null;
+	}
+
+	function drawEvents() {
+		if (finding) return;
+		const age = currentAge();
+		for (const path of elById('event-wedges').children) {
+			const i = Number(path.dataset.i);
+			const p = placements[i];
+			let d;
+			if (p.kind === 'repeat') {
+				const ages = repeatAgesBefore(p, age);
+				d =
+					ages.length < MAX_RAYS
+						? ages.map(a => wedgePath(a / age, Math.min(1, (a + 1) / age))).join('')
+						: wedgePath(0, 1);
+			} else {
+				const share = spanShare(p, age);
+				d = share ? wedgePath(share[0], share[1], radii[i]) : '';
+			}
+			path.setAttribute('d', d);
+		}
+	}
+
 	// Slider
 
 	const slider = elById('age');
@@ -194,4 +368,8 @@
 	//  Start-up
 
 	setAge(0);
+	requestAnimationFrame(t => {
+		lastFrame = t;
+		frame(t);
+	});
 })();

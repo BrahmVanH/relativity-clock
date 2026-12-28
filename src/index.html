@@ -69,20 +69,28 @@
 			</section>
 
 			<!-- Clock -->
-			<svg id="clock">
-				<circle id="disc" />
-				<path />
-				<path />
-				<g>
-					<path />
-					<g>
-						<line />
-						<line />
+			<svg
+				id="clock"
+				viewBox="-113 -113 226 226"
+				role="button"
+				tabindex="0"
+				aria-pressed="false"
+				aria-label="Clock, a circle swept by a rotating hand. Pause"
+			>
+				<circle id="disc" r="100" />
+				<g id="event-wedges"></g>
+				<path id="finding-wedge" />
+				<path id="slice" />
+				<g id="clock-hand">
+					<path id="hand-blur" />
+					<g id="hand-line">
+						<line id="hand-inside" y2="-100" />
+						<line id="hand-outside" y1="-100" y2="-107.5" />
 					</g>
 				</g>
-				<g>
-					<circle />
-					<path />
+				<g id="pause-symbol">
+					<circle r="17" />
+					<path d="M-4.5-6.5V6.5M4.5-6.5V6.5" />
 				</g>
 			</svg>
 		</main>

@@ -136,7 +136,7 @@ h1 {
 	text-align: left;
 }
 #age-text {
-  display: inline-block;
+	display: inline-block;
 }
 #age {
 	appearance: none;
@@ -223,4 +223,82 @@ h1 {
 .avg a:hover {
 	text-decoration: underline;
 	text-underline-offset: 3px;
+}
+
+/* Clock */
+
+#clock {
+	display: block;
+	width: min(100%, 48vh, 600px);
+	min-width: min(100%, 280px);
+	margin: auto;
+	overflow: visible;
+	border-radius: 50%;
+	cursor: pointer;
+	pointer-events: none;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	-webkit-user-select: none;
+	user-select: none;
+}
+#clock:focus {
+	outline: none;
+}
+#clock:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+#clock * {
+	pointer-events: auto;
+}
+#disc {
+	fill: var(--ink);
+}
+
+#event-wedges path {
+	stroke-width: 0.4;
+}
+#event-wedges .rays {
+	stroke-width: 0.7;
+}
+
+#finding-wedge {
+	fill: var(--tint);
+}
+#slice {
+	fill: var(--accent);
+	stroke: var(--accent);
+	stroke-width: 0.6;
+}
+#hand-blur {
+	fill: var(--bg);
+	opacity: 0.28;
+}
+#clock-hand line {
+	stroke-width: 1.1;
+}
+#hand-inside {
+	stroke: var(--bg);
+}
+#hand-outside {
+	stroke: var(--ink);
+}
+#pause-symbol {
+	opacity: 0;
+	transform: scale(0.7);
+	transition:
+		opacity 0.2s,
+		transform 0.2s;
+}
+#clock[aria-pressed='true'] #pause-symbol {
+	opacity: 1;
+	transform: none;
+}
+
+#pause-symbol circle {
+	fill: var(--bg);
+}
+#pause-symbol path {
+	stroke: var(--ink);
+	stroke-width: 4.5;
 }
