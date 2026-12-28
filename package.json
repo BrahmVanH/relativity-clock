@@ -6,7 +6,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "serve": "npx serve . -l 3000"
+    "serve": "npx serve src -l 3000"
   },
   "keywords": [],
   "author": "Jacob Reed, Brahm Van Houzen",
