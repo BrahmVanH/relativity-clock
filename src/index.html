@@ -49,6 +49,25 @@
 				<p class="about">A visual representation of why a year feels faster than it did when you were a kid.</p>
 			</header>
 
+			<!-- Age Readout and Slider -->
+			<section class="age">
+				<output id="age-readout" for="age" aria-live="off"><span id="age-text">0 seconds old</span></output>
+				<input id="age" type="range" min="0" max="876" step="1" value="0" aria-label="Age" />
+				<div class="ends">
+					<span>0</span>
+					<span class="avg"
+						><button id="expectancy" type="button" aria-describedby="expectancy-note">73</button
+						><a
+							id="expectancy-note"
+							href="https://www.macrotrends.net/global-metrics/countries/wld/world/life-expectancy"
+							target="_blank"
+							rel="noopener"
+							>The average global life expectancy is 73.66 years</a
+						></span
+					>
+				</div>
+			</section>
+
 			<!-- Clock -->
 			<svg id="clock">
 				<circle id="disc" />
