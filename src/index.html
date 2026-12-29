@@ -35,7 +35,9 @@
 			try {
 				const saved = localStorage.getItem('clock-theme');
 				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
-			} catch {}
+			} catch {
+				// Storage can be blocked (private mode); the theme just won't persist.
+			}
 		</script>
 
 		<link rel="stylesheet" href="style.css" />
@@ -94,12 +96,52 @@
 				</g>
 			</svg>
 
+			<ul id="event-key" aria-label="Life events"></ul>
+			<p id="finding-key" hidden>
+				<span class="dot"></span><span id="finding-text"></span> <a href="#age" id="finding-compare"></a
+				><button class="x" id="finding-clear" type="button" aria-label="Clear this finding">
+					<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 11 11M11 1 1 11" /></svg>
+				</button>
+			</p>
+
 			<!-- life events UL -->
 			<!-- findings line -->
-			<button id="theme-toggle" type="button" aria-label="Switch between light and dark mode">
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>
-			</button>
-			<!-- personalize toggle & panel -->
+
+			<section>
+				<button
+					id="personalize-toggle"
+					class="toggle"
+					type="button"
+					aria-expanded="false"
+					aria-controls="personalize-panel"
+				>
+					personalize
+				</button>
+				<div id="personalize-panel" class="drawer">
+					<div>
+						<div id="personalize-form">
+							<div>
+								<div class="d" data-hint="Your birth date">
+									<input
+										id="born"
+										type="date"
+										min="1900-01-01"
+										aria-label="Your birth date"
+										aria-describedby="born-error"
+									/>
+								</div>
+								<p id="born-error" role="alert"></p>
+								<button id="back-to-age" class="txt" type="button" hidden>Back to my age</button>
+							</div>
+							<div id="event-rows"></div>
+							<div class="adds">
+								<button id="add-event" class="txt" type="button">Add another life event</button>
+								<button id="add-repeating-day" class="txt" type="button">Add a day that repeats</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
 
 			<!-- Controls -->
 			<section class="controls">
@@ -124,10 +166,58 @@
 									</svg></button
 							></span>
 						</p>
+					</div>
 				</div>
 			</section>
 
+			<section>
+				<button id="findings-toggle" class="toggle" type="button" aria-expanded="false" aria-controls="findings-panel">
+					findings
+				</button>
+				<div id="findings-panel" class="drawer">
+					<div>
+						<div id="findings-list">
+							<p>
+								<a href="#age" data-f="0a">A month before your birthday when you’re five years old</a> feels like
+								forever. It takes <a href="#age" data-f="0b">a whole year at sixty</a> to have the same feeling.
+							</p>
+							<p>
+								<a href="#age" data-f="1a">The summer after you graduate high school</a> feels like the same amount of
+								time as <a href="#age" data-f="1b">half a year at thirty-six</a>.
+							</p>
+							<p>
+								<a href="#age" data-f="2a">First grade</a> takes up as much of your life as
+								<a href="#age" data-f="2b">five years at forty</a>.
+							</p>
+							<p>
+								<a href="#age" data-f="3a">Four years of high school</a> feel as long as
+								<a href="#age" data-f="3b">your entire decade leading up to forty-five</a>.
+							</p>
+							<p>
+								To a one-week-old, <a href="#age" data-f="4a">a single day</a> is as big as
+								<a href="#age" data-f="4b">ten years at seventy</a>.
+							</p>
+							<p>
+								All of this is slightly off because it’s based on your entire life, but you don’t really remember
+								anything before you’re three.
+							</p>
+							<p>
+								<a class="mail" id="findings-email" href="#findings-panel" title="jacob at alltradesco dot com"
+									>Send us your findings...
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path
+											d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM22 7l-9 5.7a2 2 0 0 1-2 0L2 7"
+										/></svg
+								></a>
+							</p>
+						</div>
+					</div>
+				</div>
+			</section>
 
+			<button id="theme-toggle" type="button" aria-label="Switch between light and dark mode">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>
+			</button>
 		</main>
 	</body>
 </html>

@@ -303,6 +303,296 @@ h1 {
 	stroke-width: 4.5;
 }
 
+.toggle {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: 100%;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--soft);
+	font-size: 14px;
+	cursor: pointer;
+	transition: color 0.2s;
+}
+.toggle::before,
+.toggle::after {
+	content: '';
+	flex: 1;
+	height: 1px;
+	background: var(--line);
+}
+.toggle:hover,
+.toggle[aria-expanded='true'] {
+	color: var(--ink);
+}
+
+/* Legend and Findings line*/
+
+#event-key {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 4px 18px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 14px;
+	color: var(--soft);
+}
+#event-key:empty {
+	display: none; 
+}
+#event-key li {
+	overflow-wrap: anywhere;
+	transition: opacity 0.4s;
+}
+#event-key li.off {
+	opacity: 0.45;
+}
+.dot {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	margin-right: 7px;
+	border-radius: 50%;
+}
+#finding-key {
+	margin: 0;
+	text-align: center;
+	font-size: 14px;
+	color: var(--soft);
+}
+#finding-key .dot {
+	background: var(--tint);
+}
+#finding-key a {
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 4px;
+}
+#finding-key a:hover {
+	text-decoration-thickness: 2px;
+}
+#finding-key .x {
+	display: inline-block;
+	vertical-align: -1px;
+}
+
+.x {
+	position: relative;
+	width: 12px;
+	height: 12px;
+	margin-left: 9px;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	color: light-dark(#b5b5b5, #666);
+	/* WCAG compliant option */
+	/* color: light-dark(#949494, #666); */
+	transition: color 0.2s;
+}
+.x::after {
+	content: '';
+	position: absolute;
+	inset: -11px;
+}
+.x:hover {
+	color: var(--ink);
+}
+.x svg {
+	display: block;
+	width: 12px;
+	height: 12px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1;
+	stroke-linecap: round;
+}
+
+/* Drawer, Personalize, Findings */
+
+.drawer {
+	display: grid;
+	grid-template-rows: 0fr;
+	visibility: hidden;
+	opacity: 0;
+	transition:
+		grid-template-rows 0.55s cubic-bezier(0.3, 0, 0.1, 1),
+		opacity 0.4s,
+		visibility 0.55s;
+}
+.drawer.open {
+	grid-template-rows: 1fr;
+	visibility: visible;
+	opacity: 1;
+}
+.drawer > div {
+	overflow: hidden;
+}
+
+/* Personalize Form */
+
+#personalize-form {
+	max-width: 760px;
+	margin: auto;
+	padding: 6px 3px 22px;
+	display: grid;
+	gap: 18px;
+}
+#personalize-form p {
+	margin: 0;
+	font-size: 14px;
+	color: var(--soft);
+}
+#personalize-form input,
+#personalize-form select {
+	display: block;
+	width: 100%;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-bottom: 1px solid var(--ink);
+	border-radius: 0;
+	background: none;
+	font-size: 16px;
+	color: var(--ink);
+}
+#personalize-form select {
+	background: var(--bg);
+	appearance: none;
+	-webkit-appearance: none;
+	cursor: pointer;
+}
+#personalize-form input:focus,
+#personalize-form select:focus {
+	outline: 0;
+	border-color: var(--accent);
+	box-shadow: 0 1px var(--accent);
+}
+#personalize-form select.unset {
+	color: var(--soft);
+}
+#personalize-form input::placeholder {
+	color: var(--soft);
+	opacity: 0.8;
+}
+
+.d {
+	position: relative;
+}
+.d::before {
+	content: attr(data-hint);
+	position: absolute;
+	left: 0;
+	top: 0;
+	line-height: 44px;
+	color: var(--soft);
+	opacity: 0;
+	pointer-events: none;
+}
+.d.empty:not(:focus-within)::before {
+	opacity: 0.8;
+}
+#personalize-form .d.empty:not(:focus-within) input {
+	color: transparent;
+}
+#event-rows {
+	display: grid;
+	gap: 22px;
+}
+.ev {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 22px;
+	gap: 8px 12px;
+	align-items: center;
+}
+.ev .name {
+	grid-column: 1 / 4;
+}
+.ev .color {
+	grid-column: 4;
+	grid-row: 1;
+}
+.ev .last {
+	grid-column: 3 / 5;
+}
+.ev .to {
+	color: var(--soft);
+	font-size: 14px;
+}
+.ev p {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: center;
+}
+.ev.rep {
+	grid-template-columns: auto minmax(0, 1fr) 70px 22px;
+}
+@media (min-width: 600px) {
+	.ev {
+		grid-template-columns: minmax(0, 1fr) 142px auto 142px 22px;
+	}
+	.ev.rep {
+		grid-template-columns: minmax(0, 1fr) auto 142px 70px 22px;
+	}
+	.ev .name,
+	.ev .color,
+	.ev .last {
+		grid-column: auto;
+		grid-row: auto;
+	}
+}
+#personalize-form .color {
+	width: 44px;
+	height: 44px;
+	margin: -11px;
+	padding: 11px;
+	border: 0;
+	box-shadow: none;
+	cursor: pointer;
+	appearance: none;
+	-webkit-appearance: none;
+}
+.color::-webkit-color-swatch-wrapper {
+	padding: 0;
+}
+.color::-webkit-color-swatch {
+	border: 0;
+	border-radius: 0;
+}
+.color::-moz-color-swatch {
+	border: 0;
+	border-radius: 0;
+}
+#personalize-form .color:focus-visible {
+	outline: 2px solid var(--accent);
+	/* WCAG compliant option */
+	/* outline: 2px solid light-dark(#34ab11, rgb(60, 196, 20)); */
+	outline-offset: -8px;
+}
+.adds {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 26px;
+}
+.txt {
+	justify-self: start;
+	min-height: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--ink);
+	font-size: 14px;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	cursor: pointer;
+}
+
 
 /* Controls Rows */
 
@@ -419,6 +709,75 @@ h1 {
 	stroke-linecap: round;
 	stroke-linejoin: round;
 	transition: transform 0.4s;
+}
+
+/* Findings */
+
+
+#findings-list {
+	max-width: 620px;
+	margin: auto;
+	padding: 10px 3px 22px;
+	display: grid;
+	gap: 16px;
+	color: var(--soft);
+}
+#findings-list p {
+	margin: 0;
+	line-height: 1.6;
+	text-wrap: pretty;
+}
+
+[data-f^='0'] {
+	--tint: #f0648c;
+	--tint-text: #f0648c;
+}
+[data-f^='1'] {
+	--tint: #ff9b70;
+	--tint-text: light-dark(#f0641e, #ff9b70);
+}
+[data-f^='2'] {
+	--tint: #a3e4cd;
+	--tint-text: light-dark(#2ea078, #a3e4cd);
+}
+[data-f^='3'] {
+	--tint: #96aef2;
+	--tint-text: light-dark(#6488ec, #96aef2);
+}
+[data-f^='4'] {
+	--tint: #c49fea;
+	--tint-text: light-dark(#ab78e0, #c49fea);
+}
+#findings-panel a {
+	padding: 2px 0;
+	color: var(--tint-text);
+	text-decoration: none;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+	transition:
+		background-color 0.15s,
+		color 0.15s;
+}
+#findings-panel a:hover,
+#findings-panel a:focus-visible,
+#findings-panel a.on {
+	background: var(--tint);
+	color: var(--on-tint);
+}
+.mail svg {
+	width: 17px;
+	height: 17px;
+	margin-left: 6px;
+	vertical-align: -3px;
+	fill: none;
+	stroke: var(--faint);
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.mail:hover svg,
+.mail:focus-visible svg {
+	stroke: currentColor;
 }
 
 /* Theme Button */

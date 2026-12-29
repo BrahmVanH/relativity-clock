@@ -48,6 +48,7 @@
 		speed: DAY,
 		slice: DAY,
 		paused: false,
+		personalizeOpen: false,
 		findingsOpen: false,
 		events: [],
 	};
@@ -66,12 +67,6 @@
 	const settledAge = () => currentAge(Math.floor(elapsed + FLOAT_DRIFT_FIX));
 	const circleSize = () => Math.max(currentAge(), speedDays());
 
-	function find(root, selector, type) {
-		const el = root.querySelector(selector);
-		if (!(el instanceof type)) throw new Error(`${selector} is missing or not a ${type.name}`);
-		return el;
-	}
-
 	function setText(el, text) {
 		if (el.textContent !== text) el.textContent = text;
 	}
@@ -85,7 +80,7 @@
 		elapsed = 0;
 		phase = 0;
 		captionOffset = null;
-		tick();
+		updateAge();
 		updateCaptions();
 	}
 
@@ -176,6 +171,10 @@
 
 	const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 
+	const oneDecimal = v => `${+(v + 1e-9).toFixed(1)}%`;
+
+	const percent = v => (v < 0.1 ? 'less than 0.1%' : v < 9.95 ? oneDecimal(v) : `${Math.round(v)}%`);
+
 	// SVG drawing helpers
 
 	function wedgePath(from, to, r = 100) {
@@ -225,10 +224,10 @@
 		roll.style.transform = `translateX(${captionOffset.toFixed(2)}px)`;
 	}
 
-	function tick() {
+	function updateAge() {
 		const age = currentAge();
 		updateAccent(age);
-		if (!zeroIsFleeting(age)) elById('age-text').textContent = `${ageWords(age, ' ')} old`;
+		if (!zeroIsFleeting(age)) setText(elById('age-text'), `${ageWords(age, ' ')} old`);
 		centerCaption();
 		if (!held) syncSlider(age);
 	}
@@ -241,22 +240,22 @@
 
 		if (+slider.max !== max) slider.max = max;
 		if (+slider.value !== months) slider.value = months;
-		if (elById('expectancy').textContent !== String(endYears)) elById('expectancy').textContent = endYears;
+		setText(elById('expectancy'), endYears);
 	}
 
 	function updateCaptions() {
 		const age = settledAge();
 
-		// elById('back-to-age').hidden = !state.born;
+		elById('back-to-age').hidden = !state.born;
 
 		markPressed('speed', state.speed);
 
 		markPressed('slice-unit', state.slice);
 
 		setAttr(elById('age'), 'aria-valueText', `${ageWords(age, ', ')} old`);
-		elById('slice-note').textContent = shareText(age);
-		// update event notes
-		// update finding note
+		setText(elById('slice-note'), shareText(age));
+		updateEventNotes(age);
+		updateFindingNote(age);
 	}
 
 	function markPressed(rowId, index) {
@@ -283,109 +282,7 @@
 		return `One ${name} is ${share} of this life${px < 0.5 ? ', too thin to draw to scale' : ''}`;
 	}
 
-	//  Animation Loop
-
-	function advance(dt) {
-		const before = Math.floor(elapsed + FLOAT_DRIFT_FIX);
-		phase = (phase + (dt * speedDays()) / circleSize()) % 1;
-		elapsed += dt;
-		const newSecond = Math.floor(elapsed + FLOAT_DRIFT_FIX) > before;
-		if (newSecond || !reducedMotion.matches) tick();
-		if (newSecond) updateCaptions();
-	}
-
-	function frame(now) {
-		const dt = Math.min(0.25, (now - lastFrame) / 1000);
-		lastFrame = now;
-		if (!held && !state.paused) advance(dt);
-		drawSlice(dt);
-		drawEvents();
-		drawFinding();
-		drawHand(now);
-		requestAnimationFrame(frame);
-	}
-
-	function drawSlice(dt) {
-		const goal = state.slice < 0 ? 0 : Math.min(1, UNITS[state.slice][2] / circleSize());
-		if (sliceShown === null || reducedMotion.matches || Math.abs(goal - sliceShown) < FLOAT_DRIFT_FIX) {
-			sliceShown = goal;
-		} else {
-			sliceShown += (goal - sliceShown) * (1 - Math.exp(-dt * 12));
-		}
-		setAttr(elById('slice'), 'd', wedgePath(0, sliceShown));
-	}
-
-	function drawHand(now) {
-		const rate = speedDays() / circleSize();
-
-		setAttr(elById('hand-blur'), 'd', rate > 1.5 ? wedgePath(-Math.min(1, rate * 0.05), 0) : '');
-		elById('hand-line').style.opacity = rate > 2 ? Math.max(0, 1 - (rate - 2) / 8) : 1;
-		if (!reducedMotion.matches || now - lastHandDraw >= 1000) {
-			lastHandDraw = now;
-			setAttr(elById('clock-hand'), 'transform', `rotate(${phase * 360})`);
-		}
-	}
-
-	// Quotes
-
-	for (const [text, author] of QUOTES) {
-		const ghost = document.createElement('p');
-		const by = document.createElement('span');
-		ghost.className = 'ghost';
-		setAttr(ghost, 'aria-hidden', 'true');
-		by.className = 'by';
-		by.textContent = `– ${author}`;
-		ghost.append(`${text} `, by);
-		elById('quotes').append(ghost);
-	}
-
-	// Findings
-
-	let finding = null;
-
-	function drawFinding() {
-		const age = currentAge();
-		setAttr(
-			elById('finding-wedge'),
-			'd',
-			finding && age > finding.from ? wedgePath(finding.from / age, Math.min(finding.to, age) / age) : '',
-		);
-	}
-
-	// Date Math and Birth Date
-
-	function parseDate(text) {
-		const [y, m, d] = text.split('-').map(Number);
-		const date = new Date(2000, m - 1, d);
-		date.setFullYear(y, m - 1, d);
-		return date;
-	}
-
-	const birthDate = () => parseDate(state.born);
-	const daysInMonth = (year, monthIndex) => new Date(year, monthIndex + 1, 0).getDate();
-
-	function ageAt(moment = new Date()) {
-		const born = birthDate();
-
-		let months = (moment.getFullYear() - born.getFullYear()) * 12 + moment.getMonth() - born.getMonth();
-
-		const monthDayNow = Math.min(born.getDate(), daysInMonth(moment.getFullYear(), moment.getMonth()));
-
-		if (moment.getDate() < monthDayNow) months--;
-
-		const anchor = new Date(born.getFullYear(), born.getMonth() + months, 1);
-
-		anchor.setDate(Math.min(born.getDate(), daysInMonth(anchor.getFullYear(), anchor.getMonth())));
-
-		const midnight = new Date(moment.getFullYear(), moment.getMonth(), moment.getDate());
-
-		const wholeDays = Math.max(0, Math.round((midnight - anchor) / 864e5));
-
-		const timeOfDay = (moment - midnight) / 864e5;
-
-		return months * MONTH + Math.min(MONTH - SECOND, wholeDays + timeOfDay);
-	}
-	// Events
+	//  Life Events
 
 	const EVENT_COLORS = ['#f0648c', '#ffc05c', '#96aef2', '#a3e4cd', '#ff9b70', '#c49fea', '#ffe37d', '#ffadb9'];
 	const MONTH_NAMES = [
@@ -407,6 +304,35 @@
 	let placements = [];
 	let radii = [];
 	let rows = [];
+
+	function buildRows() {
+		rows = state.events.map(buildRow);
+		elById('event-rows').replaceChildren(...rows.map(r => r.root));
+		placeEvents();
+		updateDateHints();
+	}
+
+	function buildRow(e) {
+		const root = elById(e.repeat ? 'repeat-row' : 'event-row').content.firstElementChild.cloneNode(true);
+		const row = {
+			root,
+			name: root.querySelector('.name'),
+			note: root.querySelector('.note'),
+			remove: root.querySelector('.x'),
+		};
+		if (e.repeat) fillRepeatSelects(root);
+		for (const field of root.querySelectorAll('[data-k]')) {
+			field.value = e[field.dataset.k];
+			field.addEventListener('input', () => {
+				e[field.dataset.k] = field.value;
+				if (e.repeat) fitDays(root, e);
+				placeEvents();
+			});
+		}
+		if (e.repeat) fitDays(root, e);
+		row.remove.addEventListener('click', () => removeEvent(e));
+		return row;
+	}
 
 	function repeatAgesBefore(p, age) {
 		while (p.nextAge < age && p.ages.length < MAX_RAYS) {
@@ -442,20 +368,378 @@
 			setAttr(path, 'd', d);
 		}
 	}
+	let entries = [];
+
+	function freeColor() {
+		const used = new Set(entries.map(e => e.data.color));
+		return EVENT_COLORS.find(c => !used.has(c)) ?? EVENT_COLORS[entries.length % EVENT_COLORS.length];
+	}
+
+	const blankEvent = () => ({ name: '', start: '', end: '', color: freeColor() });
+	const blankRepeat = () => ({ name: '', repeat: true, month: '', day: '', color: freeColor() });
+
+	const note = text => ({ kind: 'note', text });
+
+	function placeOne(e) {
+		if (e.repeat) {
+			if (!e.month || !e.day) return note('Pick the month and day it falls on.');
+			if (!state.born) return note('Add your birth date to see this on the clock.');
+			const born = birthDate();
+			const dateIn = year => new Date(year, e.month - 1, Number(e.day));
+			let year = born.getFullYear();
+			if (dateIn(year) < born) year++;
+			return { kind: 'repeat', dateIn, ages: [], nextYear: year, nextAge: ageAt(dateIn(year)) };
+		}
+		if (!e.start) return note('Leave the end blank if it’s still going.');
+		if (e.start < '1000') return note('');
+		const end = e.end >= '1000' ? e.end : '';
+		if (end && end < e.start) return note('The end is before the start.');
+		if (!state.born) return note('Add your birth date to see this on the clock.');
+		if (end && end <= state.born) return note('This ended before your birth date.');
+		return {
+			kind: 'span',
+			from: Math.max(0, ageAt(parseDate(e.start))),
+			to: end ? ageAt(parseDate(end)) : Infinity,
+		};
+	}
+
+	function assignRadii() {
+		const today = state.born ? ageAt() : 0;
+		const length = ({ p }) => Math.min(p.to, Math.max(today, p.from)) - p.from;
+		const overlaps = (a, b) => a.p.from < b.p.to && b.p.from < a.p.to;
+
+		const items = placements.map((p, i) => ({ p, i, lane: 0 })).filter(({ p }) => p.kind === 'span');
+		items.sort((a, b) => length(b) - length(a) || a.p.from - b.p.from || a.i - b.i);
+		items.forEach((item, k) => {
+			const taken = new Set(
+				items
+					.slice(0, k)
+					.filter(o => overlaps(item, o))
+					.map(o => o.lane),
+			);
+			while (taken.has(item.lane)) item.lane++;
+		});
+
+		radii = [];
+		for (const item of items) {
+			const cluster = new Set([item]);
+			for (const c of cluster) for (const o of items) if (overlaps(c, o)) cluster.add(o);
+			const depth = Math.max(...[...cluster].map(o => o.lane)) + 1;
+			const step = Math.min(3, 60 / Math.max(1, depth - 1));
+			radii[item.i] = 100 - item.lane * step;
+		}
+	}
+
+	function placeEvents() {
+		placements = state.events.map(placeOne);
+		assignRadii();
+		const drawable = state.events.map((_, i) => i).filter(i => placements[i].kind !== 'note');
+
+		const paintOrder = [...drawable].sort((a, b) => (radii[b] ?? 0) - (radii[a] ?? 0));
+		elById('event-wedges').replaceChildren(
+			...paintOrder.map(i => {
+				const path = document.createElementNS(SVG_NS, 'path');
+				path.dataset.i = i;
+				if (placements[i].kind === 'repeat') path.classList.add('rays');
+				path.setAttribute('fill', state.events[i].color);
+				path.setAttribute('stroke', state.events[i].color);
+				return path;
+			}),
+		);
+	}
+
+	function updateEventNotes() {
+		const age = settledAge();
+		state.events.forEach((e, i) => {
+			const p = placements[i];
+			if (!p) return;
+			const label = e.name.trim() || (e.repeat ? 'yearly day' : 'Life event');
+			let summary = '';
+			if (p.kind === 'repeat') {
+				const n = repeatAgesBefore(p, age).length;
+				if (n) summary = `${n < MAX_RAYS ? n : '1,000+'} ${n === 1 ? label : pluralize(label)}`;
+			} else if (p.kind === 'span') {
+				const share = spanShare(p, age);
+				if (share) summary = percent((share[1] - share[0]) * 100);
+			}
+
+			const row = rows[i];
+			if (row) {
+				if (p.kind === 'note') row.note.textContent = p.text;
+				else if (summary) row.note.textContent = `${summary} ${e.repeat ? 'in' : 'of'} this life`;
+				else row.note.textContent = 'This hasn’t happened yet at the age shown.';
+				row.remove.hidden = state.events.length < 2 && !e.repeat && !e.name && !e.start && !e.end;
+			}
+
+			const li = elById('event-key').querySelector(`[data-i="${i}"]`);
+			if (li) {
+				li.classList.toggle('off', !summary);
+				li.lastChild.textContent = !summary ? label : e.repeat ? summary : `${label}, ${summary}`;
+			}
+		});
+	}
+
+	function fillRepeatSelects(root) {
+		const [month, day] = root.querySelectorAll('select');
+		month.append(...MONTH_NAMES.map((name, k) => new Option(name, String(k + 1))));
+		day.append(...Array.from({ length: 31 }, (_, k) => new Option(String(k + 1))));
+	}
+
+	function fitDays(root, e) {
+		const [month, day] = root.querySelectorAll('select');
+		const max = month.value ? daysInMonth(2024, month.value - 1) : 31;
+		for (const option of day.options) if (option.value) option.hidden = option.disabled = +option.value > max;
+		if (+day.value > max) day.value = e.day = String(max);
+		for (const select of [month, day]) select.classList.toggle('unset', !select.value);
+	}
+
+	function addEvent(e) {
+		state.events.push(e);
+		buildRows();
+		rows.at(-1).name.focus();
+	}
+
+	// The last row is cleared instead of removed, so the form always has fields to type in.
+	function removeEvent(e) {
+		if (state.events.length > 1) {
+			state.events.splice(state.events.indexOf(e), 1);
+		} else {
+			state.events = []; // empty first, so freeColor hands back the first EVENT_COLORS entry
+			state.events = [blankEvent()];
+		}
+		buildRows();
+		// Focus would otherwise fall to <body> with the removed button. focusVisible:false matches
+		// Jacob's (no ring); browsers that don't know the option ignore it.
+		elById('add-event').focus({ focusVisible: false });
+	}
+
+	//  Animation Loop
+
+	function advance(dt) {
+		const before = Math.floor(elapsed + FLOAT_DRIFT_FIX);
+		phase = (phase + (dt * speedDays()) / circleSize()) % 1;
+		elapsed += dt;
+		const newSecond = Math.floor(elapsed + FLOAT_DRIFT_FIX) > before;
+		if (newSecond || !reducedMotion.matches) updateAge();
+		if (newSecond) updateCaptions();
+	}
+
+	function frame(now) {
+		const dt = Math.min(0.25, (now - lastFrame) / 1000);
+		lastFrame = now;
+		if (!held && !state.paused) advance(dt);
+		drawSlice(dt);
+		drawEvents();
+		drawFinding();
+		drawHand(now);
+		requestAnimationFrame(frame);
+	}
+
+	function drawSlice(dt) {
+		const goal = state.slice < 0 ? 0 : Math.min(1, UNITS[state.slice][2] / circleSize());
+		if (sliceShown === null || reducedMotion.matches || Math.abs(goal - sliceShown) < FLOAT_DRIFT_FIX) {
+			sliceShown = goal;
+		} else {
+			sliceShown += (goal - sliceShown) * (1 - Math.exp(-dt * 12));
+		}
+		setAttr(elById('slice'), 'd', wedgePath(0, sliceShown));
+	}
+
+	function drawHand(now) {
+		const rate = speedDays() / circleSize();
+
+		setAttr(elById('hand-blur'), 'd', rate > 1.5 ? wedgePath(-Math.min(1, rate * 0.05), 0) : '');
+		elById('hand-line').style.opacity = rate > 2 ? Math.max(0, 1 - (rate - 2) / 8) : 1;
+		if (!reducedMotion.matches || now - lastHandDraw >= 1000) {
+			lastHandDraw = now;
+			setAttr(elById('clock-hand'), 'transform', `rotate(${phase * 360})`);
+		}
+	}
+
+	// Findings
+
+	let finding = null;
+
+	function drawFinding() {
+		const age = currentAge();
+		setAttr(
+			elById('finding-wedge'),
+			'd',
+			finding && age > finding.from ? wedgePath(finding.from / age, Math.min(finding.to, age) / age) : '',
+		);
+	}
+
+	//  Birth Date
+
+	const BORN_ERROR = 'Pick a date between 1900 and today.';
+
+	function useBirth() {
+		const born = state.born ? birthDate() : null;
+		const valid = born && born.getFullYear() >= MIN_BIRTH_YEAR && born <= new Date();
+		elById('born-error').hidden = Boolean(valid) || !state.born || born.getFullYear() < 1000;
+		if (valid) {
+			setAge(ageAt());
+		} else {
+			state.born = '';
+			updateCaptions();
+		}
+		placeEvents();
+	}
+
+	elById('born').addEventListener('input', useBirth);
+	elById('born').addEventListener('focus', () => (elById('born').max = isoDate(new Date())));
+	elById('back-to-age').addEventListener('click', () => {
+		setFinding(null);
+		useBirth();
+	});
+	elById('add-event').addEventListener('click', () => addEvent(blankEvent()));
+	elById('add-repeating-day').addEventListener('click', () => addEvent(blankRepeat()));
+
+	function updateDateHints() {
+		for (const wrap of document.querySelectorAll('.d')) {
+			const field = wrap.querySelector('input');
+			wrap.classList.toggle('empty', !field.value && !field.validity.badInput);
+		}
+	}
+	for (const type of ['input', 'focusout']) document.addEventListener(type, updateDateHints);
+
+	// Date Math
+
+	function localDate(year, monthIndex, day) {
+		const date = new Date(2000, 0, 1);
+		date.setFullYear(year, monthIndex, day);
+		return date;
+	}
+
+	function parseDate(text) {
+		const [y, m, d] = text.split('-').map(Number);
+		return localDate(y, m - 1, d);
+	}
+
+	const isoDate = date =>
+		[date.getFullYear(), date.getMonth() + 1, date.getDate()].map(v => String(v).padStart(2, '0')).join('-');
+
+	const birthDate = () => parseDate(state.born);
+	const daysInMonth = (year, monthIndex) => new Date(year, monthIndex + 1, 0).getDate();
+
+	function ageAt(moment = new Date()) {
+		const born = birthDate();
+
+		let months = (moment.getFullYear() - born.getFullYear()) * 12 + moment.getMonth() - born.getMonth();
+
+		const monthDayNow = Math.min(born.getDate(), daysInMonth(moment.getFullYear(), moment.getMonth()));
+
+		if (moment.getDate() < monthDayNow) months--;
+
+		const anchor = new Date(born.getFullYear(), born.getMonth() + months, 1);
+
+		anchor.setDate(Math.min(born.getDate(), daysInMonth(anchor.getFullYear(), anchor.getMonth())));
+
+		const midnight = new Date(moment.getFullYear(), moment.getMonth(), moment.getDate());
+
+		const wholeDays = Math.max(0, Math.round((midnight - anchor) / 864e5));
+
+		const timeOfDay = (moment - midnight) / 864e5;
+
+		return months * MONTH + Math.min(MONTH - SECOND, wholeDays + timeOfDay);
+	}
+
+	const findingLinks = [...elById('findings-list').querySelectorAll('a[data-f]')].filter(
+		a => a instanceof HTMLAnchorElement,
+	);
+
+	function setFinding(key) {
+		if (key) {
+			const index = Number(key[0]);
+			const side = key[1] === 'b' ? 1 : 0;
+			const [age, length, name] = FINDINGS[index][side];
+			const otherName = FINDINGS[index][1 - side][2];
+			finding = { key, from: age - length, to: age, name };
+			elById('finding-compare').textContent = `Compare with ${otherName[0].toLowerCase()}${otherName.slice(1)}`;
+			elById('finding-compare').dataset.f = `${index}${side ? 'a' : 'b'}`;
+			elById('finding-wedge').dataset.f = key;
+			elById('finding-key').dataset.f = key;
+			state.paused = true;
+			showPause();
+			setAge(age);
+			document
+				.querySelector('.age')
+				.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+		} else {
+			finding = null;
+		}
+		for (const a of document.querySelectorAll('#findings-list a[data-f]'))
+			a.classList.toggle('on', a.dataset.f === key);
+		elById('finding-key').hidden = !finding;
+		elById('event-wedges').style.display = finding ? 'none' : '';
+		elById('event-key').hidden = Boolean(finding);
+		drawFinding();
+		updateFindingNote();
+	}
+
+	function updateFindingNote(age) {
+		const f = state.finding;
+		if (!f) return;
+		const v = age > f.from ? ((Math.min(f.to, age) - f.from) / age) * 100 : 0;
+		setText(
+			elById('finding-text'),
+			`${f.name}, ${!v ? 'not yet at this age' : v < 0.1 ? 'less than 0.1%' : oneDecimal(v)}.`,
+		);
+	}
+
+	document.addEventListener('click', e => {
+		const link = e.target instanceof Element ? e.target.closest('a[data-f]') : null;
+		if (!(link instanceof HTMLAnchorElement)) return;
+		e.preventDefault();
+		setFinding(link.dataset.f ?? null);
+	});
+	elById('finding-clear').addEventListener('click', () => setFinding(null));
+
+	let emailFilled = false;
+	function fillEmailAddress() {
+		if (emailFilled) return;
+		emailFilled = true;
+		const address = ['jacob', 'alltradesco'].join(String.fromCharCode(64)) + '.com';
+		elById('finding-email').href = `mailto:${address}?subject=${encodeURIComponent('Relativity Clock Findings')}`;
+	}
+	for (const type of ['pointerenter', 'pointerdown', 'touchstart', 'focus']) {
+		elById('findings-email').addEventListener(type, fillEmailAddress, { passive: true });
+	}
+
+	function pluralize(name) {
+		const [, head, tail = ''] = /^(.+?)(\s(?:of|with|at|in|for)\s.*)?$/i.exec(name) ?? [name, name];
+		const m = /^(.*?)([\p{L}\p{N}'’]+)([^\p{L}\p{N}]*)$/u.exec(head); // last word, trailing punctuation kept
+		if (!m) return name;
+		const [, before, word, after] = m;
+		const lower = word.toLowerCase();
+		const caps = word.length > 1 && word === word.toUpperCase() && /\p{Lu}/u.test(word);
+		/** @param {string} s */
+		const suffix = s => (caps ? s.toUpperCase() : s);
+		let result;
+		if (/['’]s?$/.test(lower) || /^(gras|series)$/.test(lower))
+			result = word; // New Year's, Mardi Gras
+		else if (/(ss|us|is|as|x|z|ch|sh)$/.test(lower)) result = word + suffix('es');
+		else if (/s$/.test(lower))
+			result = word; // already plural
+		else if (/[^aeiou]y$/.test(lower) && lower !== 'july') result = word.slice(0, -1) + suffix('ies');
+		else result = word + suffix('s');
+		return before + result + after + tail;
+	}
 
 	// Settings
 
-	function toggleSlice(i) {
-		state.slice = state.slice === i ? -1 : i;
-		changed();
-	}
+	// function toggleSlice(i) {
+	// 	state.slice = state.slice === i ? -1 : i;
+	// 	updateAge();
+	// 	updateCaptions();
+	// }
 
 	for (const rowId of ['slice-unit', 'speed']) {
 		elById(rowId).replaceChildren(
 			...UNITS.map(([short, name], i) => {
 				const button = document.createElement('button');
 				button.type = 'button';
-				button.textContent = short;
+				setText(button, short);
 				setAttr(button, 'aria-label', name);
 				button.addEventListener('click', () => changeSetting(rowId, i));
 				return button;
@@ -473,7 +757,7 @@
 		} else {
 			state.slice = state.slice === i ? -1 : i;
 		}
-		tick();
+		updateAge();
 		updateCaptions();
 	}
 
@@ -486,7 +770,7 @@
 			ghost.className = 'ghost';
 			setAttr(ghost, 'aria-hidden', 'true');
 			by.className = 'by';
-			by.textContent = `– ${author}`;
+			setText(by, `– ${author}`);
 			ghost.append(`${text} `, by);
 			return ghost;
 		}),
@@ -508,7 +792,7 @@
 		a.href = link;
 		a.target = '_blank';
 		a.rel = 'noopener';
-		a.textContent = author;
+		setText(a, author);
 		elById('quote-author').replaceChildren('– ', a);
 	}
 	elById('next-quote').addEventListener('click', () => {
@@ -518,13 +802,31 @@
 		if (icon instanceof SVGElement) icon.style.transform = `rotate(${quoteSpin}deg)`;
 	});
 
+	// Drawers
+
+	function showDrawers() {
+		elById('personalize-panel').classList.toggle('open', state.personalizeOpen);
+		elById('findings-panel').classList.toggle('open', state.findingsOpen);
+		setAttr(elById('personalize-toggle'), 'aria-expanded', String(state.personalizeOpen));
+		setAttr(elById('findings-toggle'), 'aria-expanded', String(state.findingsOpen));
+	}
+	elById('personalize-toggle').addEventListener('click', () => {
+		state.personalizeOpen = !state.personalizeOpen;
+		showDrawers();
+	});
+	elById('findings-toggle').addEventListener('click', () => {
+		state.findingsOpen = !state.findingsOpen;
+		showDrawers();
+	});
+
 	//  Pause
 
 	const showPause = () => setAttr(elById('clock'), 'aria-pressed', String(state.paused));
 	function togglePause() {
 		state.paused = !state.paused;
 		showPause();
-		changed();
+		updateAge();
+		updateCaptions();
 	}
 
 	elById('clock').addEventListener('click', togglePause);
@@ -563,6 +865,7 @@
 
 	//  Theme
 
+	const THEME_KEY = 'clock-theme';
 	const root = document.documentElement;
 	const darkDevice = matchMedia('(prefers-color-scheme: dark)');
 
@@ -576,7 +879,7 @@
 	function showThemeButton() {
 		const dark = currentTheme() === 'dark';
 		const label = `Switch to ${dark ? 'light' : 'dark'} mode`;
-		setAttr(find(elById('theme-toggle'), 'path', SVGPathElement), 'd', dark ? SUN : MOON);
+		setAttr(elById('theme-toggle').querySelector('path'), 'd', dark ? SUN : MOON);
 		setAttr(elById('theme-toggle'), 'aria-label', label);
 		setAttr(elById('theme-toggle'), 'title', label);
 	}
@@ -592,7 +895,9 @@
 		try {
 			if (following) localStorage.removeItem(THEME_KEY);
 			else localStorage.setItem(THEME_KEY, next);
-		} catch {}
+		} catch {
+			// Storage can be blocked (private mode); the theme just won't persist.
+		}
 	});
 	darkDevice.addEventListener('change', showThemeButton);
 	addEventListener('storage', e => {
@@ -601,7 +906,10 @@
 
 	//  Start-up
 
+	elById('born').max = isoDate(new Date());
 	showThemeButton();
+	showDrawers();
+	showPause();
 	showNextQuote();
 	setAge(0);
 	requestAnimationFrame(t => {
