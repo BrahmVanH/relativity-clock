@@ -51,6 +51,8 @@
 				<p class="about">A visual representation of why a year feels faster than it did when you were a kid.</p>
 			</header>
 
+			<noscript><p class="about">The clock needs JavaScript to run.</p></noscript>
+
 			<!-- Age Readout and Slider -->
 			<section class="age">
 				<output id="age-readout" for="age" aria-live="off"><span id="age-text">0 seconds old</span></output>
@@ -104,8 +106,8 @@
 				</button>
 			</p>
 
-			<!-- life events UL -->
-			<!-- findings line -->
+			<!-- Announces finding once -->
+			<p id="finding-status" class="visually-hidden" role="status"></p>
 
 			<section>
 				<button
@@ -130,7 +132,7 @@
 										aria-describedby="born-error"
 									/>
 								</div>
-								<p id="born-error" role="alert"></p>
+								<p id="born-error" role="alert" hidden>Pick a date between 1900 and today.</p>
 								<button id="back-to-age" class="txt" type="button" hidden>Back to my age</button>
 							</div>
 							<div id="event-rows"></div>
@@ -214,10 +216,65 @@
 					</div>
 				</div>
 			</section>
-
-			<button id="theme-toggle" type="button" aria-label="Switch between light and dark mode">
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>
-			</button>
 		</main>
+
+		<button id="theme-toggle" type="button" aria-label="Switch between light and dark mode">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>
+		</button>
+		<template id="event-row">
+			<div class="ev">
+				<input
+					class="name"
+					data-k="name"
+					type="text"
+					maxlength="60"
+					placeholder="Life event"
+					aria-label="Life event"
+					autocomplete="off"
+				/>
+				<div class="d" data-hint="mm/dd/yyyy">
+					<input data-k="start" type="date" min="1900-01-01" max="9999-12-31" aria-label="Start date" />
+				</div>
+				<span class="to">to</span>
+				<div class="d last" data-hint="mm/dd/yyyy">
+					<input data-k="end" type="date" min="1900-01-01" max="9999-12-31" aria-label="End date" />
+				</div>
+				<input class="color" data-k="color" type="color" aria-label="Color" />
+				<p>
+					<span class="note"></span
+					><button class="x" type="button" aria-label="Remove this life event">
+						<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 11 11M11 1 1 11" /></svg>
+					</button>
+				</p>
+			</div>
+		</template>
+
+		<template id="repeat-row">
+			<div class="ev rep">
+				<input
+					class="name"
+					type="text"
+					maxlength="60"
+					placeholder="Birthday, Christmas..."
+					aria-label="Day that repeats"
+					autocomplete="off"
+				/>
+				<span class="to">every</span>
+				<!-- script.js adds the 12 months and 31 days. -->
+				<select data-k="month" aria-label="Month">
+					<option value="">month</option>
+				</select>
+				<select class="last" data-k="day" aria-label="Day">
+					<option value="">day</option>
+				</select>
+				<input class="color" type="color" aria-label="Color" />
+				<p>
+					<span class="note"></span
+					><button class="x" type="button" aria-label="Remove this life event">
+						<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 11 11M11 1 1 11" /></svg>
+					</button>
+				</p>
+			</div>
+		</template>
 	</body>
 </html>
