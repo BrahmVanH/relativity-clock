@@ -210,6 +210,8 @@
 
 	let captionOffset = null;
 	let captionLead = '';
+	let ageReadoutWidth = 0;
+	let rollOffsetWidth = 0;
 
 	function centerCaption() {
 		const roll = elById('age-text');
@@ -218,7 +220,7 @@
 			captionLead = lead;
 			captionOffset = null;
 		}
-		const goal = (elById('age-readout').clientWidth - roll.offsetWidth) / 2;
+		const goal = (ageReadoutWidth - roll.offsetWidth) / 2;
 		captionOffset =
 			captionOffset === null || reducedMotion.matches ? goal : captionOffset + (goal - captionOffset) * 0.08;
 		roll.style.transform = `translateX(${captionOffset.toFixed(2)}px)`;
@@ -458,7 +460,7 @@
 
 	function freeColor() {
 		const events = state.events;
-		const used = new Set(events.map(e => e.data.color));
+		const used = new Set(events.map(e => e.color));
 		return EVENT_COLORS.find(c => !used.has(c)) ?? EVENT_COLORS[events.length % EVENT_COLORS.length];
 	}
 
@@ -472,8 +474,8 @@
 			if (!e.month || !e.day) return note('Pick the month and day it falls on.');
 			if (!state.born) return note('Add your birth date to see this on the clock.');
 			const born = birthDate();
-			const dateIn = year =>
-				localDate(year, Number(e.month) - 1, Math.min(Number(e.day), daysInMonth(year, self.monthIndex)));
+			const monthIndex = Number(e.month) - 1;
+			const dateIn = year => localDate(year, monthIndex, Math.min(Number(e.day), daysInMonth(year, monthIndex)));
 			const year = born.getFullYear() + (dateIn(born.getFullYear()).getTime() < born.getTime() ? 1 : 0);
 
 			return { kind: 'repeat', dateIn, ages: [], nextYear: year, nextAge: ageAt(dateIn(year)) };
@@ -538,6 +540,7 @@
 			...drawable.map(i => {
 				const li = document.createElement('li');
 				const dot = document.createElement('i');
+				dot.classList.add('dot');
 				li.dataset.i = i;
 				dot.style.background = state.events[i].color;
 				li.append(dot, document.createElement('span'));
@@ -636,6 +639,7 @@
 		if (state.events.length > 1) {
 			state.events.splice(state.events.indexOf(e), 1);
 		} else {
+			state.events = [];
 			state.events = [blankEvent()];
 		}
 		buildRows();
@@ -922,6 +926,15 @@
 	});
 
 	//  Start-up
+
+	const captionObserver = new ResizeObserver(() => {
+		ageReadoutWidth = elById('age-readout').clientWidth;
+		rollOffsetWidth = elById('age-text').offsetWidth;
+		updateCaptions();
+	});
+
+	captionObserver.observe(elById('age-readout'));
+	captionObserver.observe(elById('age-text'));
 
 	elById('born').max = isoDate(new Date());
 	state.events = [blankEvent()];
