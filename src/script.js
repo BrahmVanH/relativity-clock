@@ -63,11 +63,21 @@
 	// Time Model
 	const speedDays = () => UNITS[state.speed][2];
 	const currentAge = (seconds = elapsed) => state.age + seconds * speedDays();
-	const settledAge = () => currentAge(Math.floor(elapsed + FLOAT_DRIFT_FIX)); 
+	const settledAge = () => currentAge(Math.floor(elapsed + FLOAT_DRIFT_FIX));
 	const circleSize = () => Math.max(currentAge(), speedDays());
+
+	function find(root, selector, type) {
+		const el = root.querySelector(selector);
+		if (!(el instanceof type)) throw new Error(`${selector} is missing or not a ${type.name}`);
+		return el;
+	}
 
 	function setText(el, text) {
 		if (el.textContent !== text) el.textContent = text;
+	}
+
+	function setAttr(el, name, value) {
+		if (el.getAttribute(name) !== value) el.setAttribute(name, value);
 	}
 
 	function setAge(days) {
@@ -243,15 +253,14 @@
 
 		markPressed('slice-unit', state.slice);
 
-		elById('age').setAttribute('aria-valueText', `${ageWords(age, ', ')} old`);
-
-		// elById('slice-note').textContent = shareText(age);
+		setAttr(elById('age'), 'aria-valueText', `${ageWords(age, ', ')} old`);
+		elById('slice-note').textContent = shareText(age);
 		// update event notes
 		// update finding note
 	}
 
 	function markPressed(rowId, index) {
-		[...elById(rowId).children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+		[...elById(rowId).children].forEach((b, i) => setAttr(b, 'aria-pressed', String(i === index)));
 	}
 
 	function shareText(age) {
@@ -303,17 +312,17 @@
 		} else {
 			sliceShown += (goal - sliceShown) * (1 - Math.exp(-dt * 12));
 		}
-		elById('slice').setAttribute('d', wedgePath(0, sliceShown));
+		setAttr(elById('slice'), 'd', wedgePath(0, sliceShown));
 	}
 
 	function drawHand(now) {
 		const rate = speedDays() / circleSize();
 
-		elById('hand-blur').setAttribute('d', rate > 1.5 ? wedgePath(-Math.min(1, rate * 0.05), 0) : '');
+		setAttr(elById('hand-blur'), 'd', rate > 1.5 ? wedgePath(-Math.min(1, rate * 0.05), 0) : '');
 		elById('hand-line').style.opacity = rate > 2 ? Math.max(0, 1 - (rate - 2) / 8) : 1;
 		if (!reducedMotion.matches || now - lastHandDraw >= 1000) {
 			lastHandDraw = now;
-			elById('clock-hand').setAttribute('transform', `rotate(${phase * 360})`);
+			setAttr(elById('clock-hand'), 'transform', `rotate(${phase * 360})`);
 		}
 	}
 
@@ -323,7 +332,7 @@
 		const ghost = document.createElement('p');
 		const by = document.createElement('span');
 		ghost.className = 'ghost';
-		ghost.setAttribute('aria-hidden', 'true');
+		setAttr(ghost, 'aria-hidden', 'true');
 		by.className = 'by';
 		by.textContent = `– ${author}`;
 		ghost.append(`${text} `, by);
@@ -336,7 +345,8 @@
 
 	function drawFinding() {
 		const age = currentAge();
-		elById('finding-wedge').setAttribute(
+		setAttr(
+			elById('finding-wedge'),
 			'd',
 			finding && age > finding.from ? wedgePath(finding.from / age, Math.min(finding.to, age) / age) : '',
 		);
@@ -404,7 +414,7 @@
 			p.nextYear++;
 			p.nextAge = ageAt(p.dateIn(p.nextYear));
 		}
-		return p.ages.filter(a => a < age); 
+		return p.ages.filter(a => a < age);
 	}
 
 	function spanShare(p, age) {
@@ -429,7 +439,7 @@
 				const share = spanShare(p, age);
 				d = share ? wedgePath(share[0], share[1], radii[i]) : '';
 			}
-			path.setAttribute('d', d);
+			setAttr(path, 'd', d);
 		}
 	}
 
@@ -446,7 +456,7 @@
 				const button = document.createElement('button');
 				button.type = 'button';
 				button.textContent = short;
-				button.setAttribute('aria-label', name);
+				setAttr(button, 'aria-label', name);
 				button.addEventListener('click', () => changeSetting(rowId, i));
 				return button;
 			}),
@@ -474,7 +484,7 @@
 			const ghost = document.createElement('p');
 			const by = document.createElement('span');
 			ghost.className = 'ghost';
-			ghost.setAttribute('aria-hidden', 'true');
+			setAttr(ghost, 'aria-hidden', 'true');
 			by.className = 'by';
 			by.textContent = `– ${author}`;
 			ghost.append(`${text} `, by);
@@ -508,6 +518,34 @@
 		if (icon instanceof SVGElement) icon.style.transform = `rotate(${quoteSpin}deg)`;
 	});
 
+	//  Pause
+
+	const showPause = () => setAttr(elById('clock'), 'aria-pressed', String(state.paused));
+	function togglePause() {
+		state.paused = !state.paused;
+		showPause();
+		changed();
+	}
+
+	elById('clock').addEventListener('click', togglePause);
+	elById('clock').addEventListener('mousedown', e => e.preventDefault());
+
+	let spaceDown = false;
+
+	elById('clock').addEventListener('keydown', e => {
+		if (e.key === 'Enter' && !e.repeat) togglePause();
+		if (e.key === ' ') {
+			e.preventDefault();
+			spaceDown = true;
+		}
+	});
+	elById('clock').addEventListener('keyup', e => {
+		if (e.key !== ' ' || !spaceDown) return;
+		spaceDown = false;
+		togglePause();
+	});
+	elById('clock').addEventListener('blur', () => (spaceDown = false));
+
 	// Slider
 
 	const slider = elById('age');
@@ -523,10 +561,49 @@
 		addEventListener(type, () => (held = false), true);
 	}
 
+	//  Theme
+
+	const root = document.documentElement;
+	const darkDevice = matchMedia('(prefers-color-scheme: dark)');
+
+	const deviceTheme = () => (darkDevice.matches ? 'dark' : 'light');
+	const currentTheme = () => root.dataset.theme || deviceTheme();
+
+	const MOON = 'M20.5 14A8.5 8.5 0 1 1 10 3.5 7 7 0 0 0 20.5 14Z';
+	const SUN =
+		'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4';
+
+	function showThemeButton() {
+		const dark = currentTheme() === 'dark';
+		const label = `Switch to ${dark ? 'light' : 'dark'} mode`;
+		setAttr(find(elById('theme-toggle'), 'path', SVGPathElement), 'd', dark ? SUN : MOON);
+		setAttr(elById('theme-toggle'), 'aria-label', label);
+		setAttr(elById('theme-toggle'), 'title', label);
+	}
+	function applyTheme(theme) {
+		if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+		else delete root.dataset.theme;
+		showThemeButton();
+	}
+	elById('theme-toggle').addEventListener('click', () => {
+		const next = currentTheme() === 'dark' ? 'light' : 'dark';
+		const following = next === deviceTheme();
+		applyTheme(following ? null : next);
+		try {
+			if (following) localStorage.removeItem(THEME_KEY);
+			else localStorage.setItem(THEME_KEY, next);
+		} catch {}
+	});
+	darkDevice.addEventListener('change', showThemeButton);
+	addEventListener('storage', e => {
+		if (e.key === THEME_KEY || e.key === null) applyTheme(e.newValue);
+	});
+
 	//  Start-up
 
-	setAge(0);
+	showThemeButton();
 	showNextQuote();
+	setAge(0);
 	requestAnimationFrame(t => {
 		lastFrame = t;
 		frame(t);
