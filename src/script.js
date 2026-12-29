@@ -327,8 +327,6 @@
 
 	//  Birth Date
 
-	const BORN_ERROR = 'Pick a date between 1900 and today.';
-
 	function useBirth() {
 		const born = state.born ? birthDate() : null;
 		const valid = born && born.getFullYear() >= MIN_BIRTH_YEAR && born <= new Date();
@@ -474,14 +472,10 @@
 			if (!e.month || !e.day) return note('Pick the month and day it falls on.');
 			if (!state.born) return note('Add your birth date to see this on the clock.');
 			const born = birthDate();
-			const date = {
-				year: born.getFullYear() + (dateIn(born.getFullYear()).getTime() < born.getTime() ? 1 : 0),
-				monthIndex: Number(data.month) - 1,
-				day: Math.min(Number(e.day), daysInMonth(year, self.monthIndex)),
-			};
-			const dateIn = year => localDate(...date);
-			let year = born.getFullYear();
-			if (dateIn(year) < born) year++;
+			const dateIn = year =>
+				localDate(year, Number(e.month) - 1, Math.min(Number(e.day), daysInMonth(year, self.monthIndex)));
+			const year = born.getFullYear() + (dateIn(born.getFullYear()).getTime() < born.getTime() ? 1 : 0);
+
 			return { kind: 'repeat', dateIn, ages: [], nextYear: year, nextAge: ageAt(dateIn(year)) };
 		}
 		if (!e.start) return note('Leave the end blank if it’s still going.');

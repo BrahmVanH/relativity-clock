@@ -343,7 +343,7 @@ h1 {
 	color: var(--soft);
 }
 #event-key:empty {
-	display: none; 
+	display: none;
 }
 #event-key li {
 	overflow-wrap: anywhere;
@@ -593,7 +593,6 @@ h1 {
 	cursor: pointer;
 }
 
-
 /* Controls Rows */
 
 .controls {
@@ -713,7 +712,6 @@ h1 {
 
 /* Findings */
 
-
 #findings-list {
 	max-width: 620px;
 	margin: auto;
@@ -809,4 +807,14 @@ h1 {
 	stroke-width: 1.5;
 	stroke-linecap: round;
 	stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.drawer,
+	#event-key li,
+	#next-quote svg,
+	#pause-symbol,
+	.avg a {
+		transition: none;
+	}
 }
