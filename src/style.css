@@ -61,7 +61,7 @@ main {
 	min-height: 100%;
 	max-width: 960px;
 	margin: auto;
-	padding: 16px 16px 28px;
+	padding: 16px 16px 44px;
 	display: grid;
 	gap: 14px;
 	align-content: start;
@@ -111,6 +111,7 @@ h1 {
 	font-size: 13px;
 	letter-spacing: 0.06em;
 	color: light-dark(#939393, #7a7a7a);
+	text-transform: uppercase;
 	/* WCAG compliant option */
 	/* color: light-dark(#767676, #7a7a7a); */
 }
@@ -820,6 +821,23 @@ h1 {
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
+
+/* Footer */
+
+footer {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 6px;
+	padding: 0 16px;
+	line-height: 44px;
+	height: 44px;
+	display: flex;
+	justify-content: end;
+	margin: 0;
+}
+
+/* Reduced Motion */
 
 @media (prefers-reduced-motion: reduce) {
 	.drawer,
