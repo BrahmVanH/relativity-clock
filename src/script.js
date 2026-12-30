@@ -220,7 +220,7 @@
 			captionLead = lead;
 			captionOffset = null;
 		}
-		const goal = (ageReadoutWidth - roll.offsetWidth) / 2;
+		const goal = (ageReadoutWidth - rollOffsetWidth) / 2;
 		captionOffset =
 			captionOffset === null || reducedMotion.matches ? goal : captionOffset + (goal - captionOffset) * 0.08;
 		roll.style.transform = `translateX(${captionOffset.toFixed(2)}px)`;
