@@ -704,7 +704,6 @@
 	});
 	elById('finding-clear').addEventListener('click', () => setFinding(null));
 
-
 	function pluralize(name) {
 		const [, head, tail = ''] = /^(.+?)(\s(?:of|with|at|in|for)\s.*)?$/i.exec(name) ?? [name, name];
 		const m = /^(.*?)([\p{L}\p{N}'’]+)([^\p{L}\p{N}]*)$/u.exec(head);

@@ -12,16 +12,23 @@
 	--ink: light-dark(#0c0c0c, #fff);
 	--soft: light-dark(#636363, #a3a3a3);
 	--line: light-dark(#d6d6d6, #3a3a3a);
-	--faint: light-dark(#bdbdbd, #5c5c5c);
-	/* WCAG compliant option */
-	/* --faint: light-dark(#949494, #5e5e5e); */
+	--faint: light-dark(#949494, #5e5e5e);
 	--accent: rgb(60, 196, 20);
 	/* tint fill and text need different vars */
 	--tint: #f0648c;
-	--tint-text: #f0648c;
-	/* WCAG compliant option */
-	/* --tint-text: light-dark(#c15071, #f0648c); */
+	--tint-text: light-dark(#c15071, #f0648c);
+	--tint-text-1: light-dark(#f0641e, #ff9b70);
+	--tint-text-2: light-dark(#2ea078, #a3e4cd);
+	--tint-text-3: light-dark(#6488ec, #96aef2);
+	--tint-text-4: light-dark(#ab78e0, #c49fea);
 	--black: #0c0c0c;
+
+	/* single use colors that need light-dark fallback */
+	--credit: light-dark(#767676, #7a7a7a);
+	--about-text: light-dark(#767676, #949494);
+	--remove-event-button: light-dark(#949494, #666);
+	--personalize-form-outline: light-dark(#34ab11, rgb(60, 196, 20));
+	--theme-toggle: light-dark(#949494, #6a6a6a);
 }
 
 :root[data-theme='light'] {
@@ -110,10 +117,8 @@ h1 {
 	margin: 0 0 10px;
 	font-size: 13px;
 	letter-spacing: 0.06em;
-	color: light-dark(#939393, #7a7a7a);
+	color: var(--credit);
 	text-transform: uppercase;
-	/* WCAG compliant option */
-	/* color: light-dark(#767676, #7a7a7a); */
 }
 .credit a {
 	color: inherit;
@@ -131,7 +136,7 @@ h1 {
 	margin: 0 auto;
 	font-size: 15px;
 	line-height: 1.45;
-	color: light-dark(#767676, #949494);
+	color: var(--about-text);
 	text-wrap: balance;
 }
 
@@ -404,9 +409,7 @@ h1 {
 	border: 0;
 	background: none;
 	cursor: pointer;
-	color: light-dark(#b5b5b5, #666);
-	/* WCAG compliant option */
-	/* color: light-dark(#949494, #666); */
+	color: var(--remove-event-button);
 	transition: color 0.2s;
 }
 .x::after {
@@ -585,7 +588,7 @@ h1 {
 #personalize-form .color:focus-visible {
 	outline: 2px solid var(--accent);
 	/* WCAG compliant option */
-	/* outline: 2px solid light-dark(#34ab11, rgb(60, 196, 20)); */
+	outline: 2px solid var(--personalize-form-outline);
 	outline-offset: -8px;
 }
 .adds {
@@ -741,23 +744,22 @@ h1 {
 
 [data-f^='0'] {
 	--tint: #f0648c;
-	--tint-text: #f0648c;
 }
 [data-f^='1'] {
 	--tint: #ff9b70;
-	--tint-text: light-dark(#f0641e, #ff9b70);
+	--tint-text: var(--tint-text-1);
 }
 [data-f^='2'] {
 	--tint: #a3e4cd;
-	--tint-text: light-dark(#2ea078, #a3e4cd);
+	--tint-text: var(--tint-text-2);
 }
 [data-f^='3'] {
 	--tint: #96aef2;
-	--tint-text: light-dark(#6488ec, #96aef2);
+	--tint-text: var(--tint-text-3);
 }
 [data-f^='4'] {
 	--tint: #c49fea;
-	--tint-text: light-dark(#ab78e0, #c49fea);
+	--tint-text: var(--tint-text-4);
 }
 #findings-panel a {
 	padding: 2px 0;
@@ -803,8 +805,7 @@ h1 {
 	border: 0;
 	background: none;
 	cursor: pointer;
-	color: light-dark(#b0b0b0, #6a6a6a);
-	/* color: light-dark(#949494, #6a6a6a); */
+	color: var(--theme-toggle);
 	transition: color 0.2s;
 }
 #theme-toggle:hover {
@@ -850,5 +851,65 @@ footer a {
 	#pause-symbol,
 	.avg a {
 		transition: none;
+	}
+}
+
+/* Safari before 17.5 (iPadOS 16 and older) ignores light-dark(), which
+     leaves every color below invalid. Restate them as plain values there.
+  */
+@supports not (color: light-dark(#fff, #000)) {
+	:root {
+		--bg: #fff;
+		--ink: #0c0c0c;
+		--soft: #636363;
+		--line: #d6d6d6;
+		--faint: #949494;
+		--tint-text: #c15071;
+		--tint-text: #c15071;
+		--tint-text-1: #f0641e;
+		--tint-text-2: #2ea078;
+		--tint-text-3: #6488ec;
+		--tint-text-4: #ab78e0;
+		--credit: #767676;
+		--about-text: #767676;
+		--remove-event-button: #949494;
+		--personalize-form-outline: #34ab11;
+		--theme-toggle: #949494;
+	}
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme='light']) {
+			--bg: #0c0c0c;
+			--ink: #fff;
+			--soft: #a3a3a3;
+			--line: #3a3a3a;
+			--faint: #5e5e5e;
+			--tint-text: #f0648c;
+			--tint-text-1: #ff9b70;
+			--tint-text-2: #a3e4cd;
+			--tint-text-3: #96aef2;
+			--tint-text-4: #c49fea;
+			--credit: #7a7a7a;
+			--about-text: #949494;
+			--remove-event-button: #666;
+			--personalize-form-outline: rgb(60, 196, 20);
+			--theme-toggle: #6a6a6a;
+		}
+	}
+	:root[data-theme='dark'] {
+		--bg: #0c0c0c;
+		--ink: #fff;
+		--soft: #a3a3a3;
+		--line: #3a3a3a;
+		--faint: #5e5e5e;
+		--tint-text: #f0648c;
+		--tint-text-1: #ff9b70;
+		--tint-text-2: #a3e4cd;
+		--tint-text-3: #96aef2;
+		--tint-text-4: #c49fea;
+		--credit: #7a7a7a;
+		--about-text: #949494;
+		--remove-event-button: #666;
+		--personalize-form-outline: rgb(60, 196, 20);
+		--theme-toggle: #6a6a6a;
 	}
 }
