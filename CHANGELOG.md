@@ -23,6 +23,7 @@ how it looks and behaves.
   the credits.
 - Corrected preview image, and the script now loads in the page head with
   `defer`, so it downloads alongside the page.
+- Removed email obfuscation, modern spam filters generally catch all of this.
 
 ### Fixed
 
