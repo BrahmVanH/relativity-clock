@@ -131,6 +131,12 @@ h1 {
 .credit a:focus-visible {
 	color: var(--ink);
 }
+
+@media (max-width: 480px) {
+	.credit {
+		font-size: 11px !important;
+	}
+}
 .about {
 	max-width: 35em;
 	margin: 0 auto;
