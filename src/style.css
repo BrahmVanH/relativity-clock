@@ -119,6 +119,7 @@ h1 {
 	letter-spacing: 0.06em;
 	color: var(--credit);
 	text-transform: uppercase;
+	text-wrap: nowrap;
 }
 .credit a {
 	color: inherit;
@@ -133,7 +134,7 @@ h1 {
 }
 
 @media (max-width: 480px) {
-	.credit {
+	footer .credit {
 		font-size: 11px !important;
 	}
 }
