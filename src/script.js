@@ -704,16 +704,6 @@
 	});
 	elById('finding-clear').addEventListener('click', () => setFinding(null));
 
-	let emailFilled = false;
-	function fillEmailAddress() {
-		if (emailFilled) return;
-		emailFilled = true;
-		const address = ['jacob', 'alltradesco'].join(String.fromCharCode(64)) + '.com';
-		elById('findings-email').href = `mailto:${address}?subject=${encodeURIComponent('Relativity Clock Findings')}`;
-	}
-	for (const type of ['pointerenter', 'pointerdown', 'touchstart', 'focus']) {
-		elById('findings-email').addEventListener(type, fillEmailAddress, { passive: true });
-	}
 
 	function pluralize(name) {
 		const [, head, tail = ''] = /^(.+?)(\s(?:of|with|at|in|for)\s.*)?$/i.exec(name) ?? [name, name];
