@@ -6,7 +6,7 @@ const globals = require('globals');
 
 module.exports = [
 	{
-		ignores: ['node_modules/**', 'script.js'],
+		ignores: ['node_modules/**'],
 	},
 	js.configs.recommended,
 	{
